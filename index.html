@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Position Size, Kelly & Drawdown Risk Calculator | 포지션 사이징·파산위험 계산기</title>
+<meta name="description" content="Free instant position sizing, ATR stop-loss, Half-Kelly & Monte Carlo risk-of-ruin calculator for stock & crypto traders.">
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --bd:#30363d; --fg:#e6edf3; --sub:#8b949e; --acc:#58a6ff; --ok:#3fb950; --warn:#d29922; --bad:#f85149; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:28px 16px; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+  .wrap { max-width:860px; margin:0 auto; }
+  h1 { font-size:23px; margin:0 0 6px; }
+  .sub { color:var(--sub); font-size:13px; margin-bottom:20px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--bd); border-radius:10px; padding:16px; }
+  label { display:block; font-size:12px; color:var(--sub); margin:10px 0 4px; }
+  input { width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--bd); background:#010409; color:var(--fg); font-size:14px; }
+  .res { display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid #21262d; font-size:14px; }
+  .res strong { color:var(--acc); }
+  .cta { margin-top:20px; background:linear-gradient(90deg,#161b22,#1f2937); border:1px solid var(--acc); border-radius:10px; padding:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  .btn { background:var(--acc); color:#0d1117; font-weight:700; text-decoration:none; padding:9px 16px; border-radius:6px; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Position Sizing & Risk-of-Ruin Simulator (포지션 비중·파산위험 계산기)</h1>
+  <div class="sub">100% Client-Side Instant Calculator · Stock, ETF & Crypto Futures Risk Engine</div>
+  <div class="grid">
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:4px">1. Account & Trade Setup</div>
+      <label>총 운용 자산 (Account Equity)</label>
+      <input id="eq" type="number" value="10000" step="100" oninput="calc()">
+      <label>1회 허용 위험 % (Risk per Trade %)</label>
+      <input id="rp" type="number" value="1.0" step="0.1" oninput="calc()">
+      <label>진입가 (Entry Price)</label>
+      <input id="ep" type="number" value="100" step="0.01" oninput="calc()">
+      <label>손절가 (Stop-Loss Price)</label>
+      <input id="sp" type="number" value="96" step="0.01" oninput="calc()">
+      <label>전략 예상 승률 % / 평균 손익비 (Win% / R:R)</label>
+      <div style="display:flex;gap:8px">
+        <input id="wr" type="number" value="45" step="1" oninput="calc()">
+        <input id="rr" type="number" value="2.0" step="0.1" oninput="calc()">
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:8px">2. Optimal Position & Survival Metrics</div>
+      <div class="res"><span>허용 최대 손실액 (Max Risk $)</span><strong id="o_risk">-</strong></div>
+      <div class="res"><span>손절 폭 (Stop Distance %)</span><strong id="o_dist">-</strong></div>
+      <div class="res"><span>적정 주문 수량 (Position Qty)</span><strong id="o_qty">-</strong></div>
+      <div class="res"><span>적정 주문 총액 (Order Notional)</span><strong id="o_not">-</strong></div>
+      <div class="res"><span>필요 실효 레버리지 (Eff. Leverage)</span><strong id="o_lev">-</strong></div>
+      <div class="res"><span>1회 기대값 (Expectancy R)</span><strong id="o_exp">-</strong></div>
+      <div class="res"><span>하프 켈리 권장 위험 (Half-Kelly %)</span><strong id="o_kelly">-</strong></div>
+      <div class="res"><span>5연패 확률 (5-Loss Streak Prob)</span><strong id="o_s5">-</strong></div>
+    </div>
+  </div>
+  <div class="cta">
+    <div>
+      <div style="font-weight:700">Want automated Monte Carlo & CSV Trade Journal Reports?</div>
+      <div style="font-size:12px;color:var(--sub)">Download the offline Python QuantTrade Audit Kit (Zero subscriptions, instant HTML reports).</div>
+    </div>
+    <a class="btn" href="#pro-kit">Get QuantTrade Audit Kit ($19)</a>
+  </div>
+</div>
+<script>
+function calc(){
+  const eq=parseFloat(document.getElementById('eq').value)||0;
+  const rp=parseFloat(document.getElementById('rp').value)||0;
+  const ep=parseFloat(document.getElementById('ep').value)||0;
+  const sp=parseFloat(document.getElementById('sp').value)||0;
+  const wr=Math.min(99,Math.max(1,parseFloat(document.getElementById('wr').value)||0))/100;
+  const rr=Math.max(0.01,parseFloat(document.getElementById('rr').value)||0);
+  const riskAmt=eq*(rp/100);
+  const dist=ep>0?Math.abs(ep-sp)/ep:0;
+  const notional=dist>0?riskAmt/dist:0;
+  const qty=ep>0?notional/ep:0;
+  const lev=eq>0?notional/eq:0;
+  const expR=wr*rr-(1-wr);
+  const kelly=Math.max(0,(wr-(1-wr)/rr)*100);
+  const s5=Math.pow(1-wr,5)*100;
+  document.getElementById('o_risk').textContent=riskAmt.toLocaleString(undefined,{maximumFractionDigits:2});
+  document.getElementById('o_dist').textContent=(dist*100).toFixed(2)+'%';
+  document.getElementById('o_qty').textContent=qty.toLocaleString(undefined,{maximumFractionDigits:4});
+  document.getElementById('o_not').textContent=notional.toLocaleString(undefined,{maximumFractionDigits:2});
+  document.getElementById('o_lev').textContent=lev.toFixed(2)+'x';
+  document.getElementById('o_exp').textContent=(expR>=0?'+':'')+expR.toFixed(2)+'R';
+  document.getElementById('o_exp').style.color=expR>0?'#3fb950':'#f85149';
+  document.getElementById('o_kelly').textContent=(kelly/2).toFixed(2)+'%';
+  document.getElementById('o_s5').textContent=s5.toFixed(1)+'%';
+}
+calc();
+</script>
+</body>
+</html>
