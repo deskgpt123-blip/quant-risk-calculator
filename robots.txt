@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://deskgpt123-blip.github.io/quant-risk-calculator/sitemap.xml

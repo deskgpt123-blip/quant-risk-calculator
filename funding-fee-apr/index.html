@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Perpetual Funding Rate APR &amp; Fee Breakeven Calculator | 선물 펀딩비·차익 APR 계산기</title>
+<meta name="description" content="Free crypto perpetual funding rate APR, round-trip maker/taker fee breakeven and spot-perp cash-and-carry net yield calculator for Binance, Bybit, OKX and Hyperliquid traders.">
+<link rel="canonical" href="https://deskgpt123-blip.github.io/quant-risk-calculator/funding-fee-apr/">
+<meta property="og:title" content="Crypto Perpetual Funding Rate APR & Fee Breakeven Calculator">
+<meta property="og:description" content="Calculate funding cashflow, annualized carry APR after fees, and exact breakeven price move or holding days.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://deskgpt123-blip.github.io/quant-risk-calculator/funding-fee-apr/">
+<link rel="stylesheet" href="/quant-risk-calculator/assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Crypto Perpetual Funding Rate & Fee Breakeven Calculator","url":"https://deskgpt123-blip.github.io/quant-risk-calculator/funding-fee-apr/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="/quant-risk-calculator/">Quant Risk Tools</a>
+  <a href="/quant-risk-calculator/">Position Size</a>
+  <a href="/quant-risk-calculator/drawdown-recovery/">Drawdown &amp; Ruin</a>
+  <a href="/quant-risk-calculator/liquidation-price/">Futures Liquidation</a>
+  <a class="on" href="/quant-risk-calculator/funding-fee-apr/">Funding &amp; Fee APR</a>
+  <a href="/quant-risk-calculator/backtest-sanity/">Backtest Overfit (DSR)</a>
+  <a href="/quant-risk-calculator/sample-report.html">Sample Reports</a>
+</nav>
+<div class="wrap">
+  <h1>Perpetual Funding Rate &amp; Fee Breakeven Calculator <span style="color:var(--sub);font-weight:400">· 선물 펀딩비·수수료 계산기</span></h1>
+  <div class="sub">Measure exact funding payments, round-trip maker/taker fee drag, breakeven price move for directional trades, or net annualized APR for delta-neutral Spot + Perp cash-and-carry.</div>
+  <div class="grid">
+    <div class="card">
+      <h3>1. Strategy &amp; rates</h3>
+      <label for="mode">Strategy mode (전략 유형)</label>
+      <select id="mode">
+        <option value="long">Directional Perp Long (선물 롱)</option>
+        <option value="short">Directional Perp Short (선물 숏)</option>
+        <option value="carry">Delta-Neutral Carry: Long Spot + Short Perp (현선 차익)</option>
+      </select>
+      <label>Perp notional ($) / Perp leverage (x) (포지션 규모 / 레버리지)</label>
+      <div class="row2">
+        <input id="not" type="number" value="10000" step="500" min="10" aria-label="notional">
+        <input id="lev" type="number" value="5" step="1" min="1" max="125" aria-label="leverage">
+      </div>
+      <label>Funding rate % per interval / Interval hours (펀딩비 % / 정산 주기)</label>
+      <div class="row2">
+        <input id="fr" type="number" value="0.01" step="0.005" aria-label="funding rate">
+        <select id="intv" aria-label="funding interval"><option value="8" selected>Every 8h (3/day)</option><option value="4">Every 4h (6/day)</option><option value="1">Every 1h (24/day)</option></select>
+      </div>
+      <label for="days">Holding period in days (보유 일수)</label>
+      <input id="days" type="number" value="14" step="1" min="0.1" max="3650">
+      <label>Perp one-way fee % / Spot one-way fee % (선물 편도 / 현물 편도 수수료 %)</label>
+      <div class="row2">
+        <input id="pfee" type="number" value="0.04" step="0.005" min="0" aria-label="perp one-way fee">
+        <input id="sfee" type="number" value="0.10" step="0.01" min="0" aria-label="spot one-way fee">
+      </div>
+    </div>
+    <div class="card">
+      <h3>2. Cashflow, breakeven &amp; APR</h3>
+      <div class="res"><span>Total capital deployed (margin + spot)</span><strong id="o_cap">-</strong></div>
+      <div class="res"><span>Gross funding APR (on notional / on capital)</span><strong id="o_gapr">-</strong></div>
+      <div class="res"><span>Funding cashflow over period</span><strong id="o_fusd">-</strong></div>
+      <div class="res"><span>Round-trip trading fees (entry + exit)</span><strong id="o_fees">-</strong></div>
+      <div class="res"><span>Net carry / holding cashflow (funding − fees)</span><strong id="o_net">-</strong></div>
+      <div class="res"><span>Net annualized APR on deployed capital</span><strong id="o_napr">-</strong></div>
+      <div class="res"><span>Breakeven price move (directional)</span><strong id="o_bemove">-</strong></div>
+      <div class="res"><span>Breakeven holding days (carry)</span><strong id="o_bedays">-</strong></div>
+      <div class="warnbox" id="warn"></div>
+    </div>
+  </div>
+
+  <div class="cta">
+    <div>
+      <div style="font-weight:700">See how much fees &amp; funding actually took from your exchange CSV</div>
+      <small>QuantTrade Audit Kit subtracts commissions automatically (<code>--subtract-fees</code>) and builds an offline HTML audit report with equity &amp; drawdown charts, PF, R-expectancy and Monte Carlo tail drawdown. Backtest Guard Kit stress-tests strategies up to +40 bps cost.</small>
+    </div>
+    <div>
+      <a class="btn" href="https://desksage.gumroad.com/l/quanttrade-audit-kit">QuantTrade Audit Kit — $19</a>
+      <div style="margin-top:6px;font-size:12px"><a href="https://desksage.gumroad.com/l/backtest-overfit-guard">Backtest Guard Kit — $19 →</a></div>
+    </div>
+  </div>
+
+  <h2>Formulas &amp; notes</h2>
+  <div class="faq">
+    <p><b>Sign convention.</b> When the funding rate is positive (+0.01%), <b>longs pay shorts</b>. When negative, shorts pay longs. With an 8-hour schedule there are 3 settlements per day (1,095 per year), so +0.01% per 8h equals <b>10.95% gross APR</b> on notional.</p>
+    <p><b>Delta-neutral cash &amp; carry.</b> Buying $10,000 spot and shorting $10,000 perp at 5× requires $10,000 + $2,000 = <b>$12,000 deployed capital</b> (plus an extra margin buffer to avoid short liquidation during rallies — check your <a href="/quant-risk-calculator/liquidation-price/">perp liquidation price</a>). Round-trip fees cover 4 legs: spot buy, perp short open, spot sell, perp short close.</p>
+  </div>
+  <footer>Educational calculator, not financial advice. · <a href="https://github.com/deskgpt123-blip/quant-risk-calculator">Source on GitHub</a></footer>
+</div>
+<script>
+function v(id){return parseFloat(document.getElementById(id).value)}
+function set(id,t,c){const e=document.getElementById(id);e.textContent=t;e.style.color=c||''}
+function fmt(x,d){return isFinite(x)?x.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}):'-'}
+function calc(){
+  const mode=document.getElementById('mode').value,not=Math.max(10,v('not')||10000),lev=Math.max(1,v('lev')||5);
+  const fr=(v('fr')||0)/100,intv=parseInt(document.getElementById('intv').value,10)||8,days=Math.max(0.1,v('days')||14);
+  const pfee=Math.max(0,v('pfee')||0)/100,sfee=Math.max(0,v('sfee')||0)/100;
+  const perDay=24/intv,intervals=days*perDay;
+  // Positive funding: longs pay (-), shorts/carry receive (+)
+  const sign=(mode==='long')?-1:1;
+  const cap=(mode==='carry')?(not+not/lev):(not/lev);
+  const fundPerDay=sign*fr*perDay*not;
+  const fundTotal=sign*fr*intervals*not;
+  const feeTotal=(mode==='carry')?(not*(2*pfee+2*sfee)):(not*2*pfee);
+  const netUsd=fundTotal-feeTotal;
+  const grossAprNot=sign*fr*perDay*365*100;
+  const grossAprCap=(fundPerDay*365/cap)*100;
+  const netAprCap=((netUsd/days)*365/cap)*100;
+
+  set('o_cap','$'+fmt(cap,2)+(mode==='carry'?' (spot + perp margin)':' (perp margin)'));
+  set('o_gapr',(grossAprNot>=0?'+':'')+grossAprNot.toFixed(2)+'% / '+(grossAprCap>=0?'+':'')+grossAprCap.toFixed(2)+'%',grossAprCap>=0?'#3fb950':'#f85149');
+  set('o_fusd',(fundTotal>=0?'+$':'-$')+fmt(Math.abs(fundTotal),2)+' ('+Math.round(intervals)+' settlements)',fundTotal>=0?'#3fb950':'#f85149');
+  set('o_fees','-$'+fmt(feeTotal,2)+' ('+(feeTotal/not*10000).toFixed(1)+' bps)');
+  set('o_net',(netUsd>=0?'+$':'-$')+fmt(Math.abs(netUsd),2),netUsd>=0?'#3fb950':'#f85149');
+  set('o_napr',(netAprCap>=0?'+':'')+netAprCap.toFixed(2)+'%',netAprCap>0?'#3fb950':'#f85149');
+
+  if(mode==='carry'){
+    set('o_bemove','Delta-neutral (hedged)');
+    const beDays=fundPerDay>0?(feeTotal/fundPerDay):Infinity;
+    set('o_bedays',isFinite(beDays)?beDays.toFixed(1)+' days ('+Math.ceil(beDays*perDay)+' settlements)':'Never (paying funding)',isFinite(beDays)&&days>=beDays?'#3fb950':'#d29922');
+  }else{
+    const dragUsd=Math.max(0,-netUsd);
+    const bePct=(-netUsd/not)*100;
+    set('o_bemove',bePct>0?'+'+bePct.toFixed(3)+'% in your favor ($'+fmt(dragUsd,2)+')':'0.000% (funding covers fees)',bePct>0.5?'#d29922':'#3fb950');
+    set('o_bedays','N/A (directional)');
+  }
+
+  const w=[];
+  if(mode==='carry'&&lev>5)w.push('At '+lev+'x perp leverage on a carry trade, a ~'+(100/lev).toFixed(0)+'% rally can liquidate the short leg while spot cannot auto-top-up isolated margin. Most carry desks use 1x–3x.');
+  if(mode==='carry'&&fundPerDay<=0)w.push('Short perp is currently PAYING funding; cash-and-carry has negative gross yield.');
+  if(mode==='carry'&&fundPerDay>0&&netUsd<0)w.push('Holding period ('+days+'d) is shorter than fee breakeven ('+(feeTotal/fundPerDay).toFixed(1)+'d): round-trip spot+perp fees exceed collected funding.');
+  if(mode!=='carry'&&(-netUsd/cap)>0.15)w.push('Fees + funding consume '+((-netUsd/cap)*100).toFixed(1)+'% of your posted margin over '+days+' days.');
+  const wb=document.getElementById('warn');wb.innerHTML=w.join('<br>');wb.style.display=w.length?'block':'none';
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));
+document.querySelectorAll('select').forEach(e=>e.addEventListener('change',calc));
+calc();
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backtest Overfitting &amp; Execution Stress Report</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--bd:#30363d;--fg:#e6edf3;--sub:#8b949e;--acc:#58a6ff;--ok:#3fb950;--warn:#d29922;--bad:#f85149}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI','Malgun Gothic',sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:26px 16px 48px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:16px;margin:24px 0 10px;color:#f0f6fc}
+.sub{color:var(--sub);font-size:12.5px}
+.badge{padding:10px 16px;border-radius:10px;border:1px solid #3fb950;background:#161b22;text-align:right}
+.badge .sc{font-size:24px;font-weight:800;color:#3fb950}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0 20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:13px 15px}
+.k-lbl{font-size:12px;color:var(--sub)}
+.k-val{font-size:19px;font-weight:700;margin-top:3px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid #21262d;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--sub);font-weight:600}
+ul.notes{margin:6px 0 0 18px;padding:0}
+ul.notes li{margin:6px 0}
+footer{margin-top:30px;padding-top:12px;border-top:1px solid var(--bd);font-size:12px;color:var(--sub)}
+</style>
+<meta name="description" content="Sample offline backtest overfitting audit report: Deflated Sharpe Ratio (DSR), +0..+40 bps slippage stress matrix, top-winner removal, 70/30 OOS retention and perturbed block Monte Carlo."><link rel="canonical" href="https://deskgpt123-blip.github.io/quant-risk-calculator/sample-overfit-report.html"></head>
+<body><div style="position:sticky;top:0;z-index:9;background:#1f2937;border-bottom:1px solid #3fb950;padding:10px 16px;font:14px -apple-system,Segoe UI,sans-serif;color:#e6edf3;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+<span><b>Sample 2 · Backtest Overfitting &amp; Slippage Stress</b> generated offline by <b>Backtest Guard Kit v1.0</b> (150-trade TradingView demo CSV). · <a href="https://deskgpt123-blip.github.io/quant-risk-calculator/sample-report.html" style="color:#79c0ff">← View Sample 1: Trade Journal Report</a></span>
+<span><a href="https://deskgpt123-blip.github.io/quant-risk-calculator/backtest-sanity/" style="color:#58a6ff;margin-right:14px">Free DSR Calculator</a><a href="https://desksage.gumroad.com/l/backtest-overfit-guard" style="background:#3fb950;color:#0d1117;font-weight:700;padding:7px 14px;border-radius:6px;text-decoration:none">Get Backtest Guard Kit — $19</a></span></div>
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Backtest Overfitting &amp; Execution Stress Report</h1>
+      <div class="sub">Source: <b>tradingview_robust_sample.csv</b> · 150 trades · Starting Equity 10,000.00 · Assumed Trials N=25 · TradingView Entry/Exit paired</div>
+    </div>
+    <div class="badge">
+      <div class="sc">96.9 / 100</div>
+      <div style="font-size:12px;color:#3fb950;font-weight:700">PASS — ROBUST EDGE</div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="card"><div class="k-lbl">Net Profit / Return</div><div class="k-val" style="color:#3fb950">+2,951.84 (+29.5%)</div></div>
+    <div class="card"><div class="k-lbl">Profit Factor / Win Rate</div><div class="k-val">2.21 · 56.7%</div></div>
+    <div class="card"><div class="k-lbl">Deflated Sharpe (DSR)</div><div class="k-val" style="color:#3fb950">98.8% <span style="font-size:12px;color:var(--sub)">(PSR 100.0%)</span></div></div>
+    <div class="card"><div class="k-lbl">Break-Even Extra Cost</div><div class="k-val" style="color:#3fb950">+75.1 bps</div></div>
+    <div class="card"><div class="k-lbl">Out-of-Sample Retention</div><div class="k-val">82% <span style="font-size:12px;color:var(--sub)">(PF 1.97)</span></div></div>
+    <div class="card"><div class="k-lbl">Perturbed MC P95 Drawdown</div><div class="k-val" style="color:#d29922">2.9% <span style="font-size:12px;color:var(--sub)">(Hist 1.7%)</span></div></div>
+  </div>
+
+  <h2>1. Chronological In-Sample (70%) vs Out-of-Sample (30%) Equity</h2>
+  <svg viewBox="0 0 820 230" style="width:100%;height:auto;background:#010409;border:1px solid #30363d;border-radius:8px"><line x1="32" y1="197.8" x2="788" y2="197.8" stroke="#30363d" stroke-dasharray="4 4"/><line x1="561.2" y1="16.0" x2="561.2" y2="214.0" stroke="#d29922" stroke-dasharray="5 4"/><polyline fill="none" stroke="#58a6ff" stroke-width="2.2" points="32.0,197.8 37.0,195.8 42.1,198.0 47.1,193.1 52.2,195.4 57.2,190.2 62.2,191.4 67.3,193.4 72.3,195.3 77.4,189.9 82.4,184.5 87.4,187.2 92.5,185.2 97.5,183.4 102.6,178.5 107.6,173.5 112.6,170.7 117.7,168.2 122.7,169.5 127.8,164.7 132.8,166.0 137.8,163.7 142.9,165.9 147.9,167.5 153.0,170.1 158.0,165.0 163.0,167.1 168.1,164.5 173.1,166.2 178.2,163.7 183.2,165.1 188.2,167.3 193.3,169.2 198.3,164.2 203.4,161.1 208.4,163.5 213.4,165.6 218.5,162.1 223.5,160.6 228.6,159.1 233.6,161.3 238.6,158.9 243.7,161.0 248.7,163.2 253.8,165.8 258.8,167.8 263.8,162.4 268.9,159.8 273.9,161.6 279.0,158.1 284.0,155.5 289.0,150.3 294.1,151.8 299.1,153.1 304.2,155.4 309.2,156.8 314.2,151.7 319.3,153.3 324.3,148.4 329.4,143.1 334.4,141.0 339.4,142.4 344.5,139.0 349.5,141.3 354.6,142.5 359.6,144.7 364.6,142.1 369.7,139.4 374.7,137.7 379.8,140.5 384.8,137.0 389.8,138.7 394.9,140.8 399.9,135.4 405.0,137.9 410.0,135.1 415.0,137.4 420.1,139.4 425.1,137.1 430.2,132.1 435.2,126.4 440.2,128.6 445.3,125.2 450.3,122.4 455.4,125.2 460.4,126.7 465.4,122.5 470.5,120.1 475.5,117.2 480.6,114.5 485.6,109.1 490.6,105.5 495.7,101.0 500.7,97.1 505.8,94.8 510.8,97.4 515.8,93.8 520.9,91.2 525.9,87.3 531.0,85.5 536.0,82.9 541.0,80.0 546.1,82.8 551.1,79.2 556.2,82.0 561.2,77.5"/><polyline fill="none" stroke="#3fb950" stroke-width="2.5" points="561.2,77.5 566.2,78.7 571.3,80.2 576.3,77.9 581.4,76.2 586.4,77.4 591.4,73.4 596.5,71.7 601.5,66.0 606.6,62.8 611.6,65.2 616.6,61.7 621.7,63.7 626.7,66.0 631.8,64.1 636.8,62.2 641.8,57.5 646.9,53.8 651.9,50.4 657.0,52.4 662.0,55.2 667.0,52.3 672.1,54.4 677.1,51.5 682.2,45.8 687.2,48.6 692.2,51.0 697.3,53.1 702.3,54.6 707.4,57.4 712.4,52.4 717.4,47.2 722.5,44.0 727.5,39.5 732.6,38.1 737.6,36.2 742.6,32.0 747.7,34.6 752.7,37.4 757.8,40.1 762.8,42.4 767.8,44.4 772.9,40.1 777.9,42.2 783.0,39.1 788.0,35.2"/><text x="38" y="20" fill="#58a6ff" font-size="12">In-Sample 70% (105 trades)</text><text x="569.2" y="20" fill="#3fb950" font-size="12">Out-of-Sample 30%</text><text x="32" y="222" fill="#8b949e" font-size="11">Min 9,997.26</text><text x="680" y="222" fill="#8b949e" font-size="11">Max 13,010.31</text></svg>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="card">
+      <h2 style="margin-top:0">2. Automated Audit Diagnostics</h2>
+      <ul class="notes"><li>Passed all primary overfitting, slippage, OOS retention, and outlier dependency checks.</li></ul>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">3. Multiple-Testing & Perturbed Monte Carlo</h2>
+      <table>
+        <tr><td>Per-trade Sharpe / Skew / Kurtosis</td><td><b>0.350</b> (-0.02 / 1.37)</td></tr>
+        <tr><td>Noise Hurdle SR₀ (25 trials)</td><td>0.165</td></tr>
+        <tr><td>Min Track Record Length (95% conf.)</td><td><b>24 trades</b></td></tr>
+        <tr><td>Block-MC P50 / P95 / P99 Max DD</td><td>2.0% / <b>2.9%</b> / 3.6%</td></tr>
+        <tr><td>P(Drawdown ≥ limit) / P(Net Loss)</td><td>0.0% / 0.0%</td></tr>
+        <tr><td>MC 5th-Pct / Median Final Equity</td><td>11,838.12 / 12,718.14</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:14px">
+    <div class="card">
+      <h2 style="margin-top:0">4. Fee & Slippage Stress Matrix</h2>
+      <table>
+        <thead><tr><th>Extra Cost</th><th>Net PnL</th><th>PF</th><th>Win%</th><th>Max DD</th></tr></thead>
+        <tbody><tr><td>+0 bps</td><td style='color:#3fb950'>+2,951.84 (+29.5%)</td><td>2.21</td><td>56.7%</td><td>1.7%</td></tr><tr><td>+5 bps</td><td style='color:#3fb950'>+2,755.37 (+27.6%)</td><td>2.09</td><td>56.7%</td><td>1.8%</td></tr><tr><td>+10 bps</td><td style='color:#3fb950'>+2,558.90 (+25.6%)</td><td>1.98</td><td>56.7%</td><td>1.9%</td></tr><tr><td>+15 bps</td><td style='color:#3fb950'>+2,362.43 (+23.6%)</td><td>1.88</td><td>56.7%</td><td>1.9%</td></tr><tr><td>+25 bps</td><td style='color:#3fb950'>+1,969.49 (+19.7%)</td><td>1.69</td><td>56.7%</td><td>2.2%</td></tr><tr><td>+40 bps</td><td style='color:#3fb950'>+1,380.08 (+13.8%)</td><td>1.44</td><td>56.7%</td><td>3.1%</td></tr></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">5. Outlier Removal & Chronological Folds</h2>
+      <table>
+        <thead><tr><th>Outlier Scenario</th><th>Net PnL</th><th>PF</th><th>Retained</th></tr></thead>
+        <tbody><tr><td>Remove Top 1 Winner</td><td style='color:#3fb950'>+2,847.36</td><td>2.17</td><td>96.5%</td></tr><tr><td>Remove Top 3 Winners</td><td style='color:#3fb950'>+2,640.24</td><td>2.08</td><td>89.4%</td></tr><tr><td>Remove Top 5% (8)</td><td style='color:#3fb950'>+2,150.39</td><td>1.88</td><td>72.8%</td></tr></tbody>
+      </table>
+      <table style="margin-top:12px">
+        <thead><tr><th>Chronological Fold</th><th>N</th><th>Net PnL</th><th>PF</th><th>Win%</th><th>DD</th></tr></thead>
+        <tbody><tr><td>Fold 1/4 (#1–#38)</td><td>38</td><td style='color:#3fb950'>+675.44</td><td>2.06</td><td>52.6%</td><td>1.1%</td></tr><tr><td>Fold 2/4 (#39–#75)</td><td>37</td><td style='color:#3fb950'>+463.69</td><td>1.69</td><td>48.6%</td><td>1.6%</td></tr><tr><td>Fold 3/4 (#76–#112)</td><td>37</td><td style='color:#3fb950'>+1,150.20</td><td>3.76</td><td>70.3%</td><td>0.8%</td></tr><tr><td>Fold 4/4 (#113–#150)</td><td>38</td><td style='color:#3fb950'>+662.51</td><td>1.92</td><td>55.3%</td><td>2.1%</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>Generated offline by Backtest Guard Kit v1.0.0 (pure Python stdlib, zero data uploaded). Analytics only — not financial advice.</footer>
+</div>
+</body>
+</html>
