@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Futures Liquidation Price Calculator (Isolated, USDT-M) &amp; Max Safe Leverage | 선물 청산가 계산기</title>
+<meta name="description" content="Free liquidation price calculator for USDT-margined perpetual futures (isolated margin). Get the liquidation price, distance, margin, and the maximum leverage that keeps liquidation beyond your stop-loss. Works for long and short.">
+<link rel="canonical" href="https://deskgpt123-blip.github.io/quant-risk-calculator/liquidation-price/">
+<meta property="og:title" content="Crypto Futures Liquidation Price & Max Safe Leverage Calculator">
+<meta property="og:description" content="Will you get liquidated before your stop-loss? Check in seconds. Free and private.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="/quant-risk-calculator/assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Crypto Futures Liquidation Price Calculator","url":"https://deskgpt123-blip.github.io/quant-risk-calculator/liquidation-price/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="/quant-risk-calculator/">Quant Risk Tools</a>
+  <a href="/quant-risk-calculator/">Position Size</a>
+  <a href="/quant-risk-calculator/drawdown-recovery/">Drawdown &amp; Risk of Ruin</a>
+  <a class="on" href="/quant-risk-calculator/liquidation-price/">Futures Liquidation</a>
+  <a href="/quant-risk-calculator/sample-report.html">Sample Audit Report</a>
+</nav>
+<div class="wrap">
+  <h1>Futures Liquidation Price &amp; Max Safe Leverage <span style="color:var(--sub);font-weight:400">· 선물 청산가 계산기</span></h1>
+  <div class="sub">USDT-margined (linear) perpetual futures, isolated margin, single position. Check whether your stop-loss is hit before liquidation and how much leverage your stop can tolerate.</div>
+  <div class="grid">
+    <div class="card">
+      <h3>Position</h3>
+      <label for="side">Side (방향)</label>
+      <select id="side"><option value="1">Long (롱)</option><option value="-1">Short (숏)</option></select>
+      <label for="ep">Entry price (진입가)</label>
+      <input id="ep" type="number" value="95000" step="0.01" min="0">
+      <label for="lev">Leverage (레버리지, x)</label>
+      <input id="lev" type="number" value="10" step="1" min="1" max="200">
+      <label for="mmr">Maintenance margin rate % (유지증거금률 %)</label>
+      <input id="mmr" type="number" value="0.4" step="0.05" min="0" max="50">
+      <label for="sp">Stop-loss price (optional · 손절가)</label>
+      <input id="sp" type="number" value="92000" step="0.01" min="0">
+      <label for="qty">Position size in coins (optional · 수량)</label>
+      <input id="qty" type="number" value="0.05" step="0.001" min="0">
+    </div>
+    <div class="card">
+      <h3>Result</h3>
+      <div class="res"><span>Liquidation price (청산가)</span><strong id="o_liq">-</strong></div>
+      <div class="res"><span>Distance from entry</span><strong id="o_dist">-</strong></div>
+      <div class="res"><span>Position notional</span><strong id="o_not">-</strong></div>
+      <div class="res"><span>Initial margin (isolated)</span><strong id="o_im">-</strong></div>
+      <div class="res"><span>Loss at stop-loss</span><strong id="o_sl">-</strong></div>
+      <div class="res"><span>Stop vs. liquidation</span><strong id="o_chk">-</strong></div>
+      <div class="res"><span>Max leverage before liquidation = stop</span><strong id="o_maxlev">-</strong></div>
+      <div class="res"><span>Suggested max leverage (50% buffer)</span><strong id="o_safelev">-</strong></div>
+      <div class="warnbox" id="warn"></div>
+      <div class="note">Approximation: ignores fees, funding, and the tier maintenance amount. Exchanges use mark price and tiered rates, so the real liquidation can be slightly closer. Check your exchange's tier table for the exact MMR.</div>
+    </div>
+  </div>
+
+  <div class="cta">
+    <div>
+      <div style="font-weight:700">Leverage doesn't change your risk. Your stop and size do.</div>
+      <small>Size the trade from the stop with the <a href="/quant-risk-calculator/">position size calculator</a>, then audit your real futures history with QuantTrade Audit Kit: profit factor, expectancy (R), drawdown depth &amp; duration and Monte Carlo tail risk from any Binance/Bybit/OKX CSV.</small>
+    </div>
+    <div><a class="btn" href="https://desksage.gumroad.com/l/quanttrade-audit-kit">Get the Audit Kit — $19</a></div>
+  </div>
+
+  <h2>Formula</h2>
+  <div class="faq">
+    <p>For an isolated, linear (USDT-M) position whose margin is notional ÷ leverage, liquidation happens when the remaining margin equals the maintenance margin:</p>
+    <p><b>Long:</b> Liq = Entry × (1 − 1/Leverage) ÷ (1 − MMR) &nbsp; · &nbsp; <b>Short:</b> Liq = Entry × (1 + 1/Leverage) ÷ (1 + MMR)</p>
+    <p>Solving the same equation for the stop price gives the leverage at which liquidation would land exactly on your stop. Staying well below it (for example half) leaves room for wicks, fees and mark-price differences.</p>
+    <p><b>Example.</b> Long BTC at 95,000 with 10x and 0.4% MMR liquidates near 85,843 (−9.6%). A stop at 92,000 (−3.2%) is safe; the stop allows up to about 28x before liquidation reaches it.</p>
+  </div>
+  <footer>Educational calculator, not financial advice. · <a href="https://github.com/deskgpt123-blip/quant-risk-calculator">Source on GitHub</a></footer>
+</div>
+<script>
+function v(id){return parseFloat(document.getElementById(id).value)}
+function set(id,t,c){const e=document.getElementById(id);e.textContent=t;e.style.color=c||''}
+function fmt(x,d){return isFinite(x)?x.toLocaleString(undefined,{maximumFractionDigits:d}):'-'}
+function calc(){
+  const s=parseInt(document.getElementById('side').value,10),ep=v('ep')||0,L=Math.max(1,v('lev')||1),m=Math.max(0,v('mmr')||0)/100,sp=v('sp')||0,q=Math.max(0,v('qty')||0);
+  const w=[];
+  const liq=s===1?ep*(1-1/L)/(1-m):ep*(1+1/L)/(1+m);
+  set('o_liq',ep>0?fmt(Math.max(0,liq),4):'-');
+  set('o_dist',ep>0?((liq-ep)/ep*100).toFixed(2)+'%':'-');
+  const notional=q*ep;set('o_not',q?fmt(notional,2):'-');set('o_im',q?fmt(notional/L,2):'-');
+  if(sp>0&&ep>0){
+    const validStop=s===1?sp<ep:sp>ep;
+    if(!validStop){w.push(s===1?'For a long, the stop must be below entry.':'For a short, the stop must be above entry.');set('o_chk','-');set('o_maxlev','-');set('o_safelev','-');set('o_sl','-');}
+    else{
+      set('o_sl',q?fmt(Math.abs(ep-sp)*q,2)+' ('+(Math.abs(ep-sp)/ep*100).toFixed(2)+'%)':(Math.abs(ep-sp)/ep*100).toFixed(2)+'%');
+      const safe=s===1?sp>liq:sp<liq;
+      set('o_chk',safe?'Stop hits first ✓':'LIQUIDATED before stop ✗',safe?'#3fb950':'#f85149');
+      if(!safe)w.push('Your liquidation price is reached before the stop-loss. Lower the leverage or tighten the stop.');
+      const x=s===1?1-sp*(1-m)/ep:sp*(1+m)/ep-1,maxL=x>0?1/x:Infinity;
+      set('o_maxlev',isFinite(maxL)?maxL.toFixed(1)+'x':'∞');
+      const xs=s===1?1-(ep-(ep-sp)*2)*(1-m)/ep:(ep+(sp-ep)*2)*(1+m)/ep-1,safeL=xs>0?1/xs:Infinity;
+      set('o_safelev',isFinite(safeL)?Math.max(1,Math.floor(safeL))+'x':'∞');
+    }
+  }else{set('o_chk','enter a stop');set('o_maxlev','-');set('o_safelev','-');set('o_sl','-');}
+  if(L>=50)w.push('At '+L+'x a '+(100/L).toFixed(1)+'% move against you wipes the margin; normal volatility can liquidate this.');
+  const wb=document.getElementById('warn');wb.innerHTML=w.join('<br>');wb.style.display=w.length?'block':'none';
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));calc();
+</script>
+</body>
+</html>

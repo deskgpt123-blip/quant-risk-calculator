@@ -1,95 +1,113 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Position Size, Kelly & Drawdown Risk Calculator | 포지션 사이징·파산위험 계산기</title>
-<meta name="description" content="Free instant position sizing, ATR stop-loss, Half-Kelly & Monte Carlo risk-of-ruin calculator for stock & crypto traders.">
-<style>
-  :root { --bg:#0d1117; --card:#161b22; --bd:#30363d; --fg:#e6edf3; --sub:#8b949e; --acc:#58a6ff; --ok:#3fb950; --warn:#d29922; --bad:#f85149; }
-  * { box-sizing:border-box; }
-  body { margin:0; padding:28px 16px; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
-  .wrap { max-width:860px; margin:0 auto; }
-  h1 { font-size:23px; margin:0 0 6px; }
-  .sub { color:var(--sub); font-size:13px; margin-bottom:20px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
-  .card { background:var(--card); border:1px solid var(--bd); border-radius:10px; padding:16px; }
-  label { display:block; font-size:12px; color:var(--sub); margin:10px 0 4px; }
-  input { width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--bd); background:#010409; color:var(--fg); font-size:14px; }
-  .res { display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid #21262d; font-size:14px; }
-  .res strong { color:var(--acc); }
-  .cta { margin-top:20px; background:linear-gradient(90deg,#161b22,#1f2937); border:1px solid var(--acc); border-radius:10px; padding:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
-  .btn { background:var(--acc); color:#0d1117; font-weight:700; text-decoration:none; padding:9px 16px; border-radius:6px; font-size:13px; }
-</style>
+<title>Position Size Calculator for Stocks &amp; Crypto (Risk %, Stop-Loss, Kelly) | 포지션 사이징 계산기</title>
+<meta name="description" content="Free position size calculator: enter account size, risk per trade and stop-loss to get share/coin quantity, notional, leverage, expectancy, Half-Kelly and losing-streak odds. Runs 100% in your browser.">
+<link rel="canonical" href="https://deskgpt123-blip.github.io/quant-risk-calculator/">
+<meta property="og:title" content="Position Size Calculator (Risk %, Stop-Loss, Kelly, Losing Streaks)">
+<meta property="og:description" content="Size every trade from your stop-loss and risk %. Free, private, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://deskgpt123-blip.github.io/quant-risk-calculator/">
+<link rel="stylesheet" href="/quant-risk-calculator/assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Position Size Calculator","url":"https://deskgpt123-blip.github.io/quant-risk-calculator/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body>
+<nav class="top">
+  <a class="brand" href="/quant-risk-calculator/">Quant Risk Tools</a>
+  <a class="on" href="/quant-risk-calculator/">Position Size</a>
+  <a href="/quant-risk-calculator/drawdown-recovery/">Drawdown &amp; Risk of Ruin</a>
+  <a href="/quant-risk-calculator/liquidation-price/">Futures Liquidation</a>
+  <a href="/quant-risk-calculator/sample-report.html">Sample Audit Report</a>
+</nav>
 <div class="wrap">
-  <h1>Position Sizing & Risk-of-Ruin Simulator (포지션 비중·파산위험 계산기)</h1>
-  <div class="sub">100% Client-Side Instant Calculator · Stock, ETF & Crypto Futures Risk Engine</div>
+  <h1>Position Size Calculator <span style="color:var(--sub);font-weight:400">· 포지션 사이징 계산기</span></h1>
+  <div class="sub">Stocks, ETFs, forex and crypto. Size each trade from your stop-loss so a loss costs exactly the % you chose. Everything runs in your browser; nothing is sent anywhere.</div>
   <div class="grid">
     <div class="card">
-      <div style="font-weight:700;margin-bottom:4px">1. Account & Trade Setup</div>
-      <label>총 운용 자산 (Account Equity)</label>
-      <input id="eq" type="number" value="10000" step="100" oninput="calc()">
-      <label>1회 허용 위험 % (Risk per Trade %)</label>
-      <input id="rp" type="number" value="1.0" step="0.1" oninput="calc()">
-      <label>진입가 (Entry Price)</label>
-      <input id="ep" type="number" value="100" step="0.01" oninput="calc()">
-      <label>손절가 (Stop-Loss Price)</label>
-      <input id="sp" type="number" value="96" step="0.01" oninput="calc()">
-      <label>전략 예상 승률 % / 평균 손익비 (Win% / R:R)</label>
-      <div style="display:flex;gap:8px">
-        <input id="wr" type="number" value="45" step="1" oninput="calc()">
-        <input id="rr" type="number" value="2.0" step="0.1" oninput="calc()">
-      </div>
+      <h3>1. Account &amp; trade</h3>
+      <label for="eq">Account equity (총 운용 자산)</label>
+      <input id="eq" type="number" value="10000" step="100" min="0">
+      <label for="rp">Risk per trade % (1회 허용 위험 %)</label>
+      <input id="rp" type="number" value="1" step="0.1" min="0">
+      <label for="ep">Entry price (진입가)</label>
+      <input id="ep" type="number" value="100" step="0.01" min="0">
+      <label for="sp">Stop-loss price (손절가)</label>
+      <input id="sp" type="number" value="96" step="0.01" min="0">
+      <label for="fee">Round-trip fees + slippage % of notional (왕복 수수료·슬리피지 %)</label>
+      <input id="fee" type="number" value="0.1" step="0.01" min="0">
+      <label>Expected win rate % / average reward:risk (승률 % / 손익비)</label>
+      <div class="row2"><input id="wr" type="number" value="45" step="1" min="1" max="99" aria-label="win rate"><input id="rr" type="number" value="2" step="0.1" min="0.1" aria-label="reward to risk"></div>
     </div>
     <div class="card">
-      <div style="font-weight:700;margin-bottom:8px">2. Optimal Position & Survival Metrics</div>
-      <div class="res"><span>허용 최대 손실액 (Max Risk $)</span><strong id="o_risk">-</strong></div>
-      <div class="res"><span>손절 폭 (Stop Distance %)</span><strong id="o_dist">-</strong></div>
-      <div class="res"><span>적정 주문 수량 (Position Qty)</span><strong id="o_qty">-</strong></div>
-      <div class="res"><span>적정 주문 총액 (Order Notional)</span><strong id="o_not">-</strong></div>
-      <div class="res"><span>필요 실효 레버리지 (Eff. Leverage)</span><strong id="o_lev">-</strong></div>
-      <div class="res"><span>1회 기대값 (Expectancy R)</span><strong id="o_exp">-</strong></div>
-      <div class="res"><span>하프 켈리 권장 위험 (Half-Kelly %)</span><strong id="o_kelly">-</strong></div>
-      <div class="res"><span>5연패 확률 (5-Loss Streak Prob)</span><strong id="o_s5">-</strong></div>
+      <h3>2. Position</h3>
+      <div class="res"><span>Max loss at stop (incl. fees)</span><strong id="o_risk">-</strong></div>
+      <div class="res"><span>Stop distance</span><strong id="o_dist">-</strong></div>
+      <div class="res"><span>Quantity (수량)</span><strong id="o_qty">-</strong></div>
+      <div class="res"><span>Notional (주문 총액)</span><strong id="o_not">-</strong></div>
+      <div class="res"><span>Effective leverage</span><strong id="o_lev">-</strong></div>
+      <div class="res"><span>Take-profit at your R:R</span><strong id="o_tp">-</strong></div>
+      <h3 style="margin-top:14px">3. Edge &amp; survival</h3>
+      <div class="res"><span>Expectancy per trade</span><strong id="o_exp">-</strong></div>
+      <div class="res"><span>Full / Half Kelly risk</span><strong id="o_kelly">-</strong></div>
+      <div class="res"><span>Drawdown after 10 straight losses</span><strong id="o_dd10">-</strong></div>
+      <div class="res"><span>P(≥5 losses in a row within 100 trades)</span><strong id="o_s5">-</strong></div>
+      <div class="res"><span>P(≥8 losses in a row within 100 trades)</span><strong id="o_s8">-</strong></div>
+      <div class="warnbox" id="warn"></div>
     </div>
   </div>
+
   <div class="cta">
     <div>
-      <div style="font-weight:700">Want automated Monte Carlo & CSV Trade Journal Reports?</div>
-      <div style="font-size:12px;color:var(--sub)">Download the offline Python QuantTrade Audit Kit (Zero subscriptions, instant HTML reports).</div>
+      <div style="font-weight:700">Already have a trade history? Audit it offline.</div>
+      <small>QuantTrade Audit Kit turns any broker/exchange CSV into an HTML report: equity &amp; drawdown curves, PF, expectancy (R), monthly/symbol stats, Monte Carlo tail drawdown. One Python file, no install, no upload.</small>
     </div>
-    <a class="btn" href="#pro-kit">Get QuantTrade Audit Kit ($19)</a>
+    <div><a class="btn" href="https://desksage.gumroad.com/l/quanttrade-audit-kit">Get the Audit Kit — $19</a>
+    <div style="margin-top:6px;font-size:12px"><a href="/quant-risk-calculator/sample-report.html">See a sample report →</a></div></div>
   </div>
+
+  <h2>How the position size is calculated</h2>
+  <div class="faq">
+    <p><b>Quantity = (equity × risk %) ÷ (|entry − stop| + fees per unit).</b> With $10,000, 1% risk, entry 100 and stop 96, you risk $100; the stop is $4 away, so you buy about 24.4 units (≈ $2,440 notional). Fees are added to the per-unit loss so the stop really costs 1%.</p>
+    <p><b>Expectancy</b> = win% × R:R − loss%. Positive expectancy is required before any sizing method helps. <b>Kelly</b> = win% − loss% ÷ R:R; most traders use half Kelly or less because win rate and R:R estimates are noisy.</p>
+    <p><b>Losing streaks</b> are computed exactly (not with the naive loss%^n) for a run anywhere within the next 100 trades. A 45% win-rate system has about a 92% chance of at least one 5-loss streak within 100 trades (and about 31% for 8 in a row), so plan for it: at 1% risk, 5 straight losses cost about 4.9% and 8 cost about 7.7%.</p>
+    <p>For deeper drawdown and ruin odds, use the <a href="/quant-risk-calculator/drawdown-recovery/">Drawdown &amp; Risk-of-Ruin simulator</a>. For leveraged crypto futures, check that your stop sits before the <a href="/quant-risk-calculator/liquidation-price/">liquidation price</a>.</p>
+  </div>
+  <footer>Educational calculator, not financial advice. · <a href="https://github.com/deskgpt123-blip/quant-risk-calculator">Source on GitHub</a></footer>
 </div>
 <script>
-function calc(){
-  const eq=parseFloat(document.getElementById('eq').value)||0;
-  const rp=parseFloat(document.getElementById('rp').value)||0;
-  const ep=parseFloat(document.getElementById('ep').value)||0;
-  const sp=parseFloat(document.getElementById('sp').value)||0;
-  const wr=Math.min(99,Math.max(1,parseFloat(document.getElementById('wr').value)||0))/100;
-  const rr=Math.max(0.01,parseFloat(document.getElementById('rr').value)||0);
-  const riskAmt=eq*(rp/100);
-  const dist=ep>0?Math.abs(ep-sp)/ep:0;
-  const notional=dist>0?riskAmt/dist:0;
-  const qty=ep>0?notional/ep:0;
-  const lev=eq>0?notional/eq:0;
-  const expR=wr*rr-(1-wr);
-  const kelly=Math.max(0,(wr-(1-wr)/rr)*100);
-  const s5=Math.pow(1-wr,5)*100;
-  document.getElementById('o_risk').textContent=riskAmt.toLocaleString(undefined,{maximumFractionDigits:2});
-  document.getElementById('o_dist').textContent=(dist*100).toFixed(2)+'%';
-  document.getElementById('o_qty').textContent=qty.toLocaleString(undefined,{maximumFractionDigits:4});
-  document.getElementById('o_not').textContent=notional.toLocaleString(undefined,{maximumFractionDigits:2});
-  document.getElementById('o_lev').textContent=lev.toFixed(2)+'x';
-  document.getElementById('o_exp').textContent=(expR>=0?'+':'')+expR.toFixed(2)+'R';
-  document.getElementById('o_exp').style.color=expR>0?'#3fb950':'#f85149';
-  document.getElementById('o_kelly').textContent=(kelly/2).toFixed(2)+'%';
-  document.getElementById('o_s5').textContent=s5.toFixed(1)+'%';
+function v(id){return parseFloat(document.getElementById(id).value)}
+function set(id,t,c){const e=document.getElementById(id);e.textContent=t;e.style.color=c||''}
+function streakProb(q,k,n){ // P(at least one run of >=k losses in n trades), loss prob q
+  let s=new Array(k).fill(0);s[0]=1;let hit=0;
+  for(let i=0;i<n;i++){const ns=new Array(k).fill(0);
+    for(let j=0;j<k;j++){if(!s[j])continue;ns[0]+=s[j]*(1-q);if(j+1>=k)hit+=s[j]*q;else ns[j+1]+=s[j]*q;}
+    s=ns;}
+  return hit;
 }
-calc();
+function fmt(x,d){return isFinite(x)?x.toLocaleString(undefined,{maximumFractionDigits:d}):'-'}
+function calc(){
+  const eq=Math.max(0,v('eq')||0),rp=Math.max(0,v('rp')||0),ep=Math.max(0,v('ep')||0),sp=Math.max(0,v('sp')||0);
+  const fee=Math.max(0,v('fee')||0)/100,wr=Math.min(99,Math.max(1,v('wr')||45))/100,rr=Math.max(0.1,v('rr')||2);
+  const riskAmt=eq*rp/100,perUnit=Math.abs(ep-sp)+ep*fee,dist=ep>0?Math.abs(ep-sp)/ep:0;
+  const qty=perUnit>0?riskAmt/perUnit:0,notional=qty*ep,lev=eq>0?notional/eq:0;
+  const isLong=sp<ep,tp=isLong?ep+Math.abs(ep-sp)*rr:ep-Math.abs(ep-sp)*rr;
+  set('o_risk',fmt(riskAmt,2));set('o_dist',(dist*100).toFixed(2)+'%');set('o_qty',fmt(qty,4));
+  set('o_not',fmt(notional,2));set('o_lev',lev.toFixed(2)+'x',lev>3?'#d29922':'');
+  set('o_tp',ep>0&&sp>0&&ep!==sp?fmt(tp,4)+(isLong?' (long)':' (short)'):'-');
+  const expR=wr*rr-(1-wr),kelly=(wr-(1-wr)/rr)*100;
+  set('o_exp',(expR>=0?'+':'')+expR.toFixed(2)+'R  ('+(expR*riskAmt>=0?'+':'')+fmt(expR*riskAmt,2)+')',expR>0?'#3fb950':'#f85149');
+  set('o_kelly',kelly>0?kelly.toFixed(1)+'% / '+(kelly/2).toFixed(1)+'%':'no edge (0%)',kelly>0?'':'#f85149');
+  set('o_dd10',(100*(1-Math.pow(1-rp/100,10))).toFixed(1)+'%');
+  set('o_s5',(100*streakProb(1-wr,5,100)).toFixed(1)+'%');set('o_s8',(100*streakProb(1-wr,8,100)).toFixed(1)+'%');
+  const w=[];if(sp===ep||!ep||!sp)w.push('Enter different entry and stop prices.');
+  if(kelly>0&&rp>kelly/2)w.push('Risk per trade is above half Kelly: drawdowns will be large relative to the edge.');
+  if(expR<=0)w.push('Negative expectancy: no position size makes this system profitable.');
+  if(lev>1)w.push('Notional exceeds equity ('+lev.toFixed(1)+'x): this needs margin or leverage.');
+  const wb=document.getElementById('warn');wb.innerHTML=w.join('<br>');wb.style.display=w.length?'block':'none';
+}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',calc));calc();
 </script>
 </body>
 </html>

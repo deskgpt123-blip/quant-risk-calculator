@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawdown Recovery &amp; Risk of Ruin Calculator (Monte Carlo, Losing Streaks) | 낙폭 회복·파산 확률 계산기</title>
+<meta name="description" content="Free drawdown recovery and risk-of-ruin calculator. See the gain needed to recover any drawdown, trades to recover at your edge, losing-streak odds and a Monte Carlo simulation of max drawdown for your win rate, reward:risk and risk per trade.">
+<link rel="canonical" href="https://deskgpt123-blip.github.io/quant-risk-calculator/drawdown-recovery/">
+<meta property="og:title" content="Drawdown Recovery & Risk of Ruin Monte Carlo Calculator">
+<meta property="og:description" content="How deep can your drawdown get, and how long to recover? Free, in-browser Monte Carlo.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="/quant-risk-calculator/assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Drawdown Recovery & Risk of Ruin Calculator","url":"https://deskgpt123-blip.github.io/quant-risk-calculator/drawdown-recovery/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="/quant-risk-calculator/">Quant Risk Tools</a>
+  <a href="/quant-risk-calculator/">Position Size</a>
+  <a class="on" href="/quant-risk-calculator/drawdown-recovery/">Drawdown &amp; Risk of Ruin</a>
+  <a href="/quant-risk-calculator/liquidation-price/">Futures Liquidation</a>
+  <a href="/quant-risk-calculator/sample-report.html">Sample Audit Report</a>
+</nav>
+<div class="wrap">
+  <h1>Drawdown Recovery &amp; Risk-of-Ruin Calculator <span style="color:var(--sub);font-weight:400">· 낙폭 회복·파산 확률</span></h1>
+  <div class="sub">Enter your system's win rate, average reward:risk and risk per trade. The Monte Carlo engine simulates thousands of possible futures to show how deep drawdowns get and how often a drawdown limit is breached. Runs locally in your browser.</div>
+  <div class="grid">
+    <div class="card">
+      <h3>System</h3>
+      <label>Win rate % / average reward:risk (승률 % / 손익비)</label>
+      <div class="row2"><input id="wr" type="number" value="45" step="1" min="1" max="99" aria-label="win rate"><input id="rr" type="number" value="1.8" step="0.1" min="0.1" aria-label="reward to risk"></div>
+      <label for="rp">Risk per trade % of equity (1회 위험 %)</label>
+      <input id="rp" type="number" value="1" step="0.1" min="0.01" max="100">
+      <label for="n">Number of trades to simulate (거래 횟수)</label>
+      <input id="n" type="number" value="200" step="10" min="10" max="2000">
+      <label for="lim">Drawdown limit / "ruin" level % (허용 낙폭 한도 %)</label>
+      <input id="lim" type="number" value="20" step="1" min="1" max="99">
+      <label for="sims">Simulations</label>
+      <select id="sims"><option>2000</option><option selected>5000</option><option>20000</option></select>
+      <div style="margin-top:12px"><button class="btn" id="run">Run simulation</button></div>
+    </div>
+    <div class="card">
+      <h3>Monte Carlo results</h3>
+      <div class="res"><span>P(drawdown reaches limit)</span><strong id="o_ruin">-</strong></div>
+      <div class="res"><span>Median max drawdown</span><strong id="o_dd50">-</strong></div>
+      <div class="res"><span>95th-pct max drawdown (bad case)</span><strong id="o_dd95">-</strong></div>
+      <div class="res"><span>Median final return</span><strong id="o_ret50">-</strong></div>
+      <div class="res"><span>5th-pct final return</span><strong id="o_ret5">-</strong></div>
+      <div class="res"><span>P(losing money after N trades)</span><strong id="o_loss">-</strong></div>
+      <div class="res"><span>Longest losing streak (median / P95)</span><strong id="o_streak">-</strong></div>
+      <div class="res"><span>Expectancy / log-growth per trade</span><strong id="o_exp">-</strong></div>
+      <div class="note" id="o_info"></div>
+      <div class="warnbox" id="warn"></div>
+    </div>
+  </div>
+
+  <h2>Drawdown recovery table</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Drawdown</th><th>Gain needed to recover</th><th>Straight losses to get there</th><th>Avg. trades to recover at your edge</th></tr></thead>
+      <tbody id="rec"></tbody>
+    </table>
+    <div class="note">"Avg. trades to recover" uses the expected log-growth per trade (fixed-fractional sizing). It is an average: real recoveries vary widely.</div>
+  </div>
+
+  <div class="cta">
+    <div>
+      <div style="font-weight:700">Run this on your real trades instead of assumptions</div>
+      <small>QuantTrade Audit Kit bootstraps your actual trade history (any CSV) and reports P50/P95/P99 tail drawdown, probability of hitting your limit, drawdown duration, monthly and per-symbol stats. Offline, one Python file.</small>
+    </div>
+    <div><a class="btn" href="https://desksage.gumroad.com/l/quanttrade-audit-kit">Get the Audit Kit — $19</a>
+    <div style="margin-top:6px;font-size:12px"><a href="/quant-risk-calculator/sample-report.html">See a sample report →</a></div></div>
+  </div>
+
+  <h2>FAQ</h2>
+  <div class="faq">
+    <p><b>Why does a 50% drawdown need a 100% gain?</b> Losses and gains compound on different bases. After losing half, the remaining capital must double to return to the peak. Recovery gain = 1 ÷ (1 − drawdown) − 1.</p>
+    <p><b>What does "risk of ruin" mean here?</b> The share of simulated paths where equity fell from a running peak by at least your limit at any point within N trades. Set the limit to the drawdown at which you would stop trading the system, or a prop-firm max-loss rule.</p>
+    <p><b>Assumptions.</b> Each trade wins (+R:R × risk) or loses (−1 × risk) independently with your win rate, risk is a fixed % of current equity, and there are no fees. Real trades have variable outcomes and streaks can cluster, so treat the result as a lower bound on risk.</p>
+    <p><b>How do I lower the probability?</b> Reduce risk per trade. Halving risk usually cuts the bad-case drawdown roughly in half and the ruin probability by much more, at the cost of slower growth.</p>
+  </div>
+  <footer>Educational calculator, not financial advice. · <a href="https://github.com/deskgpt123-blip/quant-risk-calculator">Source on GitHub</a></footer>
+</div>
+<script>
+function v(id){return parseFloat(document.getElementById(id).value)}
+function set(id,t,c){const e=document.getElementById(id);e.textContent=t;e.style.color=c||''}
+function pct(a,q){const i=Math.min(a.length-1,Math.max(0,Math.floor(q*(a.length-1))));return a[i]}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function params(){
+  return {p:Math.min(99,Math.max(1,v('wr')||45))/100,rr:Math.max(0.1,v('rr')||1.8),r:Math.min(0.99,Math.max(0.0001,(v('rp')||1)/100)),
+    n:Math.round(Math.min(2000,Math.max(10,v('n')||200))),lim:Math.min(0.99,Math.max(0.01,(v('lim')||20)/100)),sims:parseInt(document.getElementById('sims').value,10)};
+}
+function table(P){
+  const g=P.p*Math.log(1+P.r*P.rr)+(1-P.p)*Math.log(1-P.r);let h='';
+  [5,10,15,20,25,30,40,50,60,75,90].forEach(d=>{const D=d/100,need=1/(1-D)-1,losses=Math.ceil(Math.log(1-D)/Math.log(1-P.r));
+    const tr=g>0?Math.ceil(-Math.log(1-D)/g):Infinity;
+    h+='<tr><td>'+d+'%</td><td>+'+(need*100).toFixed(1)+'%</td><td>'+losses+'</td><td>'+(isFinite(tr)?tr.toLocaleString():'never (no edge)')+'</td></tr>';});
+  document.getElementById('rec').innerHTML=h;return g;
+}
+function run(){
+  const P=params(),g=table(P),R=rng(12345),dds=[],rets=[],streaks=[];let ruin=0,loss=0;
+  for(let s=0;s<P.sims;s++){let eq=1,peak=1,mdd=0,run=0,best=0,hit=false;
+    for(let i=0;i<P.n;i++){
+      if(R()<P.p){eq*=1+P.r*P.rr;run=0;if(eq>peak)peak=eq;}
+      else{eq*=1-P.r;run++;if(run>best)best=run;const dd=1-eq/peak;if(dd>mdd)mdd=dd;if(dd>=P.lim)hit=true;}
+    }
+    dds.push(mdd);rets.push(eq-1);streaks.push(best);if(hit)ruin++;if(eq<1)loss++;}
+  dds.sort((a,b)=>a-b);rets.sort((a,b)=>a-b);streaks.sort((a,b)=>a-b);
+  const pr=ruin/P.sims;
+  set('o_ruin',(pr*100).toFixed(1)+'%',pr>0.2?'#f85149':pr>0.05?'#d29922':'#3fb950');
+  set('o_dd50',(pct(dds,0.5)*100).toFixed(1)+'%');set('o_dd95',(pct(dds,0.95)*100).toFixed(1)+'%');
+  const f=x=>(x>=0?'+':'')+(x*100).toFixed(1)+'%';
+  set('o_ret50',f(pct(rets,0.5)),pct(rets,0.5)>=0?'#3fb950':'#f85149');set('o_ret5',f(pct(rets,0.05)),pct(rets,0.05)>=0?'#3fb950':'#f85149');
+  set('o_loss',(loss/P.sims*100).toFixed(1)+'%');set('o_streak',pct(streaks,0.5)+' / '+pct(streaks,0.95));
+  const e=P.p*P.rr-(1-P.p);set('o_exp',(e>=0?'+':'')+e.toFixed(2)+'R / '+(g*100).toFixed(3)+'%',e>0&&g>0?'#3fb950':'#f85149');
+  document.getElementById('o_info').textContent=P.sims.toLocaleString()+' paths × '+P.n+' trades · fixed '+(P.r*100).toFixed(2)+'% risk · seed fixed for repeatable results';
+  const w=[];if(e<=0)w.push('Negative expectancy: the system loses money on average at any size.');
+  else if(g<=0)w.push('Positive expectancy but negative log-growth: risk per trade is so high that volatility drag outweighs the edge. Reduce risk.');
+  const wb=document.getElementById('warn');wb.innerHTML=w.join('<br>');wb.style.display=w.length?'block':'none';
+}
+document.getElementById('run').addEventListener('click',run);
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('change',run));
+run();
+</script>
+</body>
+</html>
