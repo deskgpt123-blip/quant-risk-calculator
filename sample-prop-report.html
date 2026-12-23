@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prop-Firm Challenge Pass &amp; Optimal Sizing Audit (ftmo-2step)</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font:14px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Malgun Gothic',sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:24px 0 8px;color:#79c0ff}
+.sub{color:#8b949e;font-size:13px;margin-bottom:16px}
+.verdict{background:#161b22;border:1px solid #3fb950;border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:13px 14px}
+.k{color:#8b949e;font-size:12px}.v{font-size:20px;font-weight:700;margin-top:3px}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#161b22;border:1px solid #30363d;border-radius:8px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid #21262d;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:#8b949e;background:#010409;font-weight:600}
+ul{margin:8px 0;padding-left:20px;color:#c9d1d9}li{margin:5px 0}
+footer{margin-top:28px;padding-top:12px;border-top:1px solid #30363d;color:#8b949e;font-size:12px}
+</style>
+<meta name="description" content="Sample offline prop-firm challenge evaluation report: FTMO / Topstep / Apex pass probability, Daily vs Trailing drawdown breach attribution, Consistency Rule check, and 8-point Optimal Risk $EV curve."><link rel="canonical" href="https://deskgpt123-blip.github.io/quant-risk-calculator/sample-prop-report.html"></head>
+<body><div style="position:sticky;top:0;z-index:9;background:#1f2937;border-bottom:1px solid #d2a8ff;padding:10px 16px;font:14px -apple-system,Segoe UI,sans-serif;color:#e6edf3;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+<span><b>Sample 3 · Prop-Firm Challenge Pass &amp; Optimal EV Sizing</b> (PropFirm Guard Kit v1.0) · <a href="https://deskgpt123-blip.github.io/quant-risk-calculator/sample-report.html" style="color:#79c0ff">Sample 1: Journal</a> · <a href="https://deskgpt123-blip.github.io/quant-risk-calculator/sample-overfit-report.html" style="color:#3fb950">Sample 2: Overfitting</a></span>
+<span><a href="https://deskgpt123-blip.github.io/quant-risk-calculator/prop-firm-challenge/" style="color:#58a6ff;margin-right:12px">Free Prop Simulator</a><a href="https://desksage.gumroad.com/l/prop-firm-challenge-kit" style="background:#d2a8ff;color:#0d1117;font-weight:700;padding:7px 13px;border-radius:6px;text-decoration:none;margin-right:6px">PropFirm Guard — $19</a><a href="https://desksage.gumroad.com/l/quant-complete-audit-suite" style="background:#3fb950;color:#0d1117;font-weight:700;padding:7px 13px;border-radius:6px;text-decoration:none">3-in-1 Suite — $29</a></span></div>
+
+<div class="wrap">
+  <h1>Prop-Firm Challenge Pass &amp; Optimal Sizing Audit (ftmo-2step)</h1>
+  <div class="sub">Account $100,000 · Target +10.0% / +5.0% · Daily DD 5.0% · Max DD 10.0% (static) · Fee $540 · 2,500 Monte Carlo trials × 110 realized trades</div>
+  <div class="verdict">
+    <div><div style="font-size:12px;color:#8b949e">Prop-Firm Readiness Verdict</div>
+    <div style="font-size:18px;font-weight:800;color:#3fb950">FUNDABLE — POSITIVE CHALLENGE EXPECTED VALUE</div></div>
+    <div style="text-align:right"><div style="font-size:12px;color:#8b949e">Readiness Score</div>
+    <div style="font-size:22px;font-weight:800;color:#3fb950">100 / 100</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><div class="k">First-Payout Pass Rate (Current)</div><div class="v">98.6%</div><div class="k">Risk 0.95%/trade · Eval 98.9%</div></div>
+    <div class="card"><div class="k">First-Payout Pass Rate (Optimal)</div><div class="v" style="color:#3fb950">100.0%</div><div class="k">Optimal Risk 0.47%/trade (0.50×)</div></div>
+    <div class="card"><div class="k">Net Expected Value / Attempt (Optimal)</div><div class="v" style="color:#3fb950">$+3,998.18</div><div class="k">1st Payout $4,540 vs Fee $540</div></div>
+    <div class="card"><div class="k">Underlying Edge (WR / PF / E[R])</div><div class="v">49.1% · PF 2.00</div><div class="k">Expectancy +0.51R (110 trades)</div></div>
+  </div>
+
+  <h2>1. Risk-Scaling Sweep: Pass Probability vs Net Expected Value ($ EV)</h2>
+  <svg viewBox="0 0 760 230" width="100%" style="background:#0d1117;border:1px solid #30363d;border-radius:8px;margin-top:10px"><line x1="54" y1="194.0" x2="706" y2="194.0" stroke="#30363d" stroke-dasharray="4,4"/><polyline fill="none" stroke="#58a6ff" stroke-width="2.2" points="54.0,24.9 147.1,24.1 240.3,24.5 333.4,26.3 426.6,30.0 519.7,36.6 612.9,68.3 706.0,131.7"/><polyline fill="none" stroke="#3fb950" stroke-width="2.5" points="54.0,43.0 147.1,42.2 240.3,42.7 333.4,44.5 426.6,48.2 519.7,54.9 612.9,87.0 706.0,151.3"/><text x="54" y="16" fill="#58a6ff" font-size="11" font-weight="700">● First-Payout Pass % (0–100%)</text><text x="706" y="16" fill="#3fb950" font-size="11" font-weight="700" text-anchor="end">● Net Expected Value ($/attempt)</text><text x="48" y="198.0" fill="#8b949e" font-size="10" text-anchor="end">$0 EV</text><text x="54.0" y="220" fill="#8b949e" font-size="11" text-anchor="middle">0.24%</text><circle cx="54.0" cy="43.0" r="3" fill="#3fb950"/><circle cx="54.0" cy="24.9" r="3" fill="#58a6ff"/><text x="147.1" y="220" fill="#3fb950" font-size="11" text-anchor="middle">0.47% (OPT)</text><circle cx="147.1" cy="42.2" r="5" fill="#3fb950"/><circle cx="147.1" cy="24.1" r="3" fill="#58a6ff"/><text x="240.3" y="220" fill="#8b949e" font-size="11" text-anchor="middle">0.71%</text><circle cx="240.3" cy="42.7" r="3" fill="#3fb950"/><circle cx="240.3" cy="24.5" r="3" fill="#58a6ff"/><text x="333.4" y="220" fill="#58a6ff" font-size="11" text-anchor="middle">0.95% (CUR)</text><circle cx="333.4" cy="44.5" r="5" fill="#3fb950"/><circle cx="333.4" cy="26.3" r="3" fill="#58a6ff"/><text x="426.6" y="220" fill="#8b949e" font-size="11" text-anchor="middle">1.18%</text><circle cx="426.6" cy="48.2" r="3" fill="#3fb950"/><circle cx="426.6" cy="30.0" r="3" fill="#58a6ff"/><text x="519.7" y="220" fill="#8b949e" font-size="11" text-anchor="middle">1.42%</text><circle cx="519.7" cy="54.9" r="3" fill="#3fb950"/><circle cx="519.7" cy="36.6" r="3" fill="#58a6ff"/><text x="612.9" y="220" fill="#8b949e" font-size="11" text-anchor="middle">1.66%</text><circle cx="612.9" cy="87.0" r="3" fill="#3fb950"/><circle cx="612.9" cy="68.3" r="3" fill="#58a6ff"/><text x="706.0" y="220" fill="#8b949e" font-size="11" text-anchor="middle">1.89%</text><circle cx="706.0" cy="151.3" r="3" fill="#3fb950"/><circle cx="706.0" cy="131.7" r="3" fill="#58a6ff"/></svg>
+  <div style="margin-top:12px">
+    <table>
+      <thead><tr><th>Risk Scale (%)</th><th>Phase 1</th><th>Funded Pass</th><th>1st Payout</th><th>Fail (Daily / MaxDD / Time)</th><th>Median Days</th><th>Net EV / Try</th></tr></thead>
+      <tbody><tr><td>0.25× (0.24%)</td><td>99.5%</td><td>99.5%</td><td><b>99.5%</b></td><td>0.0% / 0.0% / 0.5%</td><td>42</td><td style='color:#3fb950;font-weight:700'>$+3,976.39</td></tr><tr><td>0.50× (0.47%) <span style="background:#1f3d28;color:#3fb950;padding:2px 6px;border-radius:4px;font-size:11px">OPTIMAL EV</span></td><td>100.0%</td><td>100.0%</td><td><b>100.0%</b></td><td>0.0% / 0.0% / 0.0%</td><td>21</td><td style='color:#3fb950;font-weight:700'>$+3,998.18</td></tr><tr><td>0.75× (0.71%)</td><td>99.8%</td><td>99.7%</td><td><b>99.7%</b></td><td>0.0% / 0.3% / 0.0%</td><td>15</td><td style='color:#3fb950;font-weight:700'>$+3,985.47</td></tr><tr><td>1.00× (0.95%) <span style="background:#1c2d42;color:#58a6ff;padding:2px 6px;border-radius:4px;font-size:11px">CURRENT</span></td><td>99.4%</td><td>98.9%</td><td><b>98.6%</b></td><td>0.0% / 1.1% / 0.0%</td><td>12</td><td style='color:#3fb950;font-weight:700'>$+3,938.26</td></tr><tr><td>1.25× (1.18%)</td><td>98.6%</td><td>97.2%</td><td><b>96.5%</b></td><td>0.0% / 2.8% / 0.0%</td><td>10</td><td style='color:#3fb950;font-weight:700'>$+3,840.19</td></tr><tr><td>1.50× (1.42%)</td><td>97.1%</td><td>94.1%</td><td><b>92.6%</b></td><td>0.0% / 5.9% / 0.0%</td><td>9</td><td style='color:#3fb950;font-weight:700'>$+3,664.04</td></tr><tr><td>1.75× (1.66%)</td><td>87.2%</td><td>76.0%</td><td><b>74.0%</b></td><td>23.4% / 0.5% / 0.0%</td><td>8</td><td style='color:#3fb950;font-weight:700'>$+2,817.78</td></tr><tr><td>2.00× (1.89%)</td><td>61.5%</td><td>39.1%</td><td><b>36.6%</b></td><td>60.9% / 0.0% / 0.0%</td><td>8</td><td style='color:#3fb950;font-weight:700'>$+1,123.46</td></tr></tbody>
+    </table>
+  </div>
+
+  <h2>2. Historical CSV Replay & Profit Consistency Rule Audit</h2>
+  <div class="grid">
+    <div class="card"><div class="k">Historical Max DD / Worst Day</div><div class="v">6.46% / -1.98%</div><div class="k">Limits: 10.0% Max · -5.0% Daily</div></div>
+    <div class="card"><div class="k">Best Single-Day Profit Share</div><div class="v" style="color:#3fb950">9.5%</div><div class="k">제한 없음</div></div>
+  </div>
+
+  <h2>3. Automated Prop-Desk Audit Notes</h2>
+  <div class="card"><ul><li>Resizing from 0.95% to 0.47% per trade raises net EV per challenge from $+3938.26 to $+3998.18.</li></ul></div>
+
+  <footer>Generated offline by PropFirm Guard Kit v1.0.0 (Pure Python Stdlib · 0% Cloud Upload). Simulation resamples historical R-multiples and is for educational risk analysis only, not financial advice.</footer>
+</div>
+</body>
+</html>

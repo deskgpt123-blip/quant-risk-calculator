@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prop Firm Challenge Pass Probability &amp; Optimal Risk Calculator (FTMO, Topstep, Apex) | 프랍펌 통과 확률 계산기</title>
+<meta name="description" content="Free prop firm challenge pass probability and optimal risk-per-trade Monte Carlo simulator. Compare Static, EOD Trailing and Intraday Trailing drawdown rules, daily loss limits, and net dollar Expected Value ($ EV) across FTMO, Topstep, Apex and crypto prop challenges.">
+<link rel="canonical" href="https://deskgpt123-blip.github.io/quant-risk-calculator/prop-firm-challenge/">
+<meta property="og:title" content="Prop Firm Challenge Pass Probability & Optimal Risk % Simulator">
+<meta property="og:description" content="Simulate 3,000 prop-firm challenges (Static, EOD & Intraday Trailing DD) to find the exact risk % that maximizes your net payout EV.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://deskgpt123-blip.github.io/quant-risk-calculator/prop-firm-challenge/">
+<link rel="stylesheet" href="/quant-risk-calculator/assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Prop Firm Challenge Pass Probability & Optimal Risk Simulator","url":"https://deskgpt123-blip.github.io/quant-risk-calculator/prop-firm-challenge/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="/quant-risk-calculator/">Quant Risk Tools</a>
+  <a href="/quant-risk-calculator/">Position Size</a>
+  <a href="/quant-risk-calculator/drawdown-recovery/">Drawdown &amp; Ruin</a>
+  <a href="/quant-risk-calculator/liquidation-price/">Futures Liquidation</a>
+  <a href="/quant-risk-calculator/funding-fee-apr/">Funding &amp; Fee APR</a>
+  <a href="/quant-risk-calculator/backtest-sanity/">Backtest Overfit (DSR)</a>
+  <a class="on" href="/quant-risk-calculator/prop-firm-challenge/">Prop Firm EV</a>
+  <a href="/quant-risk-calculator/sample-report.html">Sample Reports</a>
+</nav>
+<div class="wrap">
+  <h1>Prop-Firm Challenge Pass &amp; Optimal Risk Simulator <span style="color:var(--sub);font-weight:400">· 프랍펌 통과 확률 계산기</span></h1>
+  <div class="sub">Most prop-firm failures come from mis-sizing risk against Daily Loss or EOD/Intraday Trailing Drawdown rules — not lack of edge. Simulate 3,000 full evaluations through <b>First Funded Payout</b> right in your browser.</div>
+  <div class="grid">
+    <div class="card">
+      <h3>1. Evaluation rules &amp; edge</h3>
+      <label for="preset">Rule preset (프랍펌 프리셋)</label>
+      <select id="preset">
+        <option value="ftmo">2-Step Static ($100k · 10%+5% target · 5% daily · 10% static DD · $540 fee)</option>
+        <option value="topstep">Futures EOD Trailing ($50k · 6% target · 2% daily · 4% EOD DD · $49 fee)</option>
+        <option value="apex">Futures Intraday Trailing ($50k · 6% target · 5% intraday DD · $147 fee)</option>
+        <option value="crypto">Crypto 1-Step ($25k · 8% target · 3% daily · 6% EOD DD · $199 fee)</option>
+        <option value="custom">Custom Rules (직접 입력)</option>
+      </select>
+      <label>Account ($) / Challenge fee ($) (계좌 규모 / 응시료)</label>
+      <div class="row2">
+        <input id="acct" type="number" value="100000" step="5000" min="1000" aria-label="account size">
+        <input id="fee" type="number" value="540" step="10" min="0" aria-label="challenge fee">
+      </div>
+      <label>Phase 1 target % / Phase 2 target % (0 = 1-step)</label>
+      <div class="row2">
+        <input id="t1" type="number" value="10" step="0.5" min="1" max="50" aria-label="phase 1 target">
+        <input id="t2" type="number" value="5" step="0.5" min="0" max="50" aria-label="phase 2 target">
+      </div>
+      <label>Daily loss limit % / Max drawdown % / Drawdown type</label>
+      <div class="row2">
+        <input id="ddd" type="number" value="5" step="0.5" min="0.5" max="30" aria-label="daily loss">
+        <input id="mdd" type="number" value="10" step="0.5" min="1" max="40" aria-label="max drawdown">
+      </div>
+      <select id="ddmode" style="margin-top:6px" aria-label="drawdown mode">
+        <option value="static">Static Max Drawdown (고정 바닥 — FTMO 등)</option>
+        <option value="eod">End-of-Day Trailing Drawdown (종가 고점 추적 — Topstep 등)</option>
+        <option value="intraday">Intraday High-Water-Mark Trailing (장중 최고점 추적 — Apex 등)</option>
+      </select>
+      <label>Your win rate % / Reward:Risk / Risk per trade % / Trades per day</label>
+      <div class="row2">
+        <input id="wr" type="number" value="50" step="1" min="5" max="95" aria-label="win rate">
+        <input id="rr" type="number" value="1.6" step="0.1" min="0.2" max="20" aria-label="reward to risk">
+      </div>
+      <div class="row2" style="margin-top:6px">
+        <input id="rp" type="number" value="0.8" step="0.1" min="0.1" max="10" aria-label="risk per trade">
+        <input id="tpd" type="number" value="3" step="1" min="1" max="30" aria-label="trades per day">
+      </div>
+      <div style="margin-top:12px"><button class="btn" id="runBtn">Simulate 3,000 Challenges</button></div>
+    </div>
+
+    <div class="card">
+      <h3>2. Monte Carlo outcome (3,000 runs)</h3>
+      <div class="res"><span>Verdict at current risk %</span><strong id="o_verd">-</strong></div>
+      <div class="res"><span>Phase 1 pass probability</span><strong id="o_p1">-</strong></div>
+      <div class="res"><span>Funded evaluation pass rate</span><strong id="o_eval">-</strong></div>
+      <div class="res"><span>First funded payout (+4% split) rate</span><strong id="o_pay">-</strong></div>
+      <div class="res"><span>Breach cause (Daily / MaxDD / Time)</span><strong id="o_fail">-</strong></div>
+      <div class="res"><span>Median trading days to get funded</span><strong id="o_days">-</strong></div>
+      <div class="res"><span>Net Expected Value ($ EV / attempt)</span><strong id="o_ev">-</strong></div>
+      <div class="res"><span>EV-optimal risk % per trade</span><strong id="o_opt">-</strong></div>
+      <div class="warnbox" id="warn"></div>
+    </div>
+  </div>
+
+  <h2>Risk-per-trade optimization table (finding max $ EV)</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Risk / trade</th><th>Phase 1</th><th>Funded Pass</th><th>1st Payout</th><th>Daily / MaxDD Fail</th><th>Net $ EV / Try</th></tr></thead>
+      <tbody id="tbl"></tbody>
+    </table>
+    <div class="note">First payout models reaching +4% on the funded account (80% split + fee refund on 2-step/crypto presets, 90% split on futures presets) within 60 evaluation days per stage.</div>
+  </div>
+
+  <div class="cta">
+    <div>
+      <div style="font-weight:700">Run this on your real TradingView, MT5, Tradovate or Binance CSV offline</div>
+      <small>PropFirm Guard Kit v1.0 ($19) resamples your actual realized R-multiples, checks single-day 30%–50% Consistency Rules, and plots an offline SVG risk-scaling EV curve. Or get all 3 kits (Backtest Guard + QuantTrade Journal + PropFirm Guard) in the 3-in-1 Suite for $29 (save $28).</small>
+    </div>
+    <div>
+      <a class="btn" href="https://desksage.gumroad.com/l/prop-firm-challenge-kit">PropFirm Guard Kit — $19</a>
+      <div style="margin-top:6px;font-size:12px"><a href="https://desksage.gumroad.com/l/quant-complete-audit-suite">3-in-1 Suite ($29) →</a> · <a href="/quant-risk-calculator/sample-prop-report.html">Sample Report</a></div>
+    </div>
+  </div>
+
+  <h2>Why EOD &amp; Intraday Trailing Drawdowns require smaller risk %</h2>
+  <div class="faq">
+    <p><b>Static vs. Trailing floors.</b> On a static 10% drawdown challenge, a +5% gain gives you a 15% cushion above the loss floor. On an EOD or Intraday Trailing challenge, the drawdown floor ratchets upward with your new equity highs until locking at your initial balance — meaning early winning streaks do <i>not</i> expand your trailing buffer until you clear the lock threshold.</p>
+    <p><b>Why optimize for First Payout instead of Phase 1?</b> Over-betting (2%–3% per trade) can gamble into quick Phase-1 passes, but the same sizing almost guarantees breaching the funded account before collecting payout #1. Maximizing <b>Net Dollar Expected Value ($ EV) through First Payout</b> balances pass speed against reset fees.</p>
+  </div>
+  <footer>Educational simulator, not financial advice. · <a href="https://github.com/deskgpt123-blip/quant-risk-calculator">Source on GitHub</a> · <a href="https://desksage.gumroad.com/l/quant-starter-cli">Free Python Starter CLI ($0+)</a></footer>
+</div>
+<script>
+const PRESETS={
+  ftmo:{acct:100000,fee:540,t1:10,t2:5,ddd:5,mdd:10,ddmode:'static',rp:0.8,refund:true,split:0.8},
+  topstep:{acct:50000,fee:49,t1:6,t2:0,ddd:2,mdd:4,ddmode:'eod',rp:0.5,refund:false,split:0.9},
+  apex:{acct:50000,fee:147,t1:6,t2:0,ddd:4.5,mdd:5,ddmode:'intraday',rp:0.5,refund:false,split:0.9},
+  crypto:{acct:25000,fee:199,t1:8,t2:0,ddd:3,mdd:6,ddmode:'eod',rp:0.6,refund:true,split:0.8}
+};
+function v(id){return parseFloat(document.getElementById(id).value)}
+function set(id,t,c){const e=document.getElementById(id);e.textContent=t;e.style.color=c||''}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+document.getElementById('preset').addEventListener('change',e=>{
+  const p=PRESETS[e.target.value];if(!p)return;
+  ['acct','fee','t1','t2','ddd','mdd','rp'].forEach(k=>{document.getElementById(k).value=p[k]});
+  document.getElementById('ddmode').value=p.ddmode;run();
+});
+function simStage(R,wr,rr,rp,target,ddd,mdd,mode,tpd,maxDays){
+  if(target<=0)return{out:'pass',days:0};
+  let eq=100,hwmI=100,hwmE=100,floor=100-mdd,goal=100+target;
+  for(let d=1;d<=maxDays;d++){
+    const dFloor=eq*(1-ddd/100);
+    for(let i=0;i<tpd;i++){
+      const win=R()<wr;
+      if(!win){
+        eq-=rp;
+        if(eq<=dFloor+1e-9)return{out:'daily',days:d};
+        if(eq<=floor+1e-9)return{out:'mdd',days:d};
+      }else{
+        if(mode==='intraday'){
+          // Model realistic +0.35R overshoot pullback risk on intraday HWM trailing
+          const peak=eq+rp*rr*1.12;
+          if(peak>hwmI){hwmI=peak;floor=Math.max(floor,Math.min(100,hwmI-mdd));}
+        }
+        eq+=rp*rr;
+        if(eq>hwmI){hwmI=eq;if(mode==='intraday')floor=Math.max(floor,Math.min(100,hwmI-mdd));}
+        if(eq<=floor+1e-9)return{out:'mdd',days:d};
+        if(eq>=goal)return{out:'pass',days:d};
+      }
+    }
+    if(eq>hwmE){hwmE=eq;if(mode==='eod')floor=Math.max(floor,Math.min(100,hwmE-mdd));}
+    if(eq<=floor+1e-9)return{out:'mdd',days:d};
+    if(eq>=goal)return{out:'pass',days:d};
+  }
+  return{out:'time',days:maxDays};
+}
+function evalRisk(rp,cfg,sims){
+  const R=rng(7711+Math.round(rp*1000));
+  let p1=0,ev=0,pay=0,fD=0,fM=0,fT=0,days=[];
+  for(let s=0;s<sims;s++){
+    const r1=simStage(R,cfg.wr,cfg.rr,rp,cfg.t1,cfg.ddd,cfg.mdd,cfg.mode,cfg.tpd,60);
+    if(r1.out!=='pass'){if(r1.out==='daily')fD++;else if(r1.out==='mdd')fM++;else fT++;continue;}
+    p1++;
+    let dTot=r1.days;
+    if(cfg.t2>0){
+      const r2=simStage(R,cfg.wr,cfg.rr,rp,cfg.t2,cfg.ddd,cfg.mdd,cfg.mode,cfg.tpd,60);
+      if(r2.out!=='pass'){if(r2.out==='daily')fD++;else if(r2.out==='mdd')fM++;else fT++;continue;}
+      dTot+=r2.days;
+    }
+    ev++;days.push(dTot);
+    const r3=simStage(R,cfg.wr,cfg.rr,rp*0.85,4.0,cfg.ddd,cfg.mdd,cfg.mode,cfg.tpd,90);
+    if(r3.out==='pass')pay++;
+  }
+  days.sort((a,b)=>a-b);
+  const payRate=pay/sims;
+  const gross=cfg.acct*0.04*cfg.split+(cfg.refund?cfg.fee:0);
+  const netEv=payRate*gross-cfg.fee;
+  return{rp,p1:p1/sims*100,ev:ev/sims*100,pay:payRate*100,fD:fD/sims*100,fM:fM/sims*100,fT:fT/sims*100,
+    med:days.length?days[Math.floor(days.length/2)]:0,netEv};
+}
+function run(){
+  const pk=document.getElementById('preset').value,pr=PRESETS[pk]||{refund:true,split:0.8};
+  const cfg={acct:Math.max(1000,v('acct')||100000),fee:Math.max(0,v('fee')||0),t1:Math.max(1,v('t1')||10),t2:Math.max(0,v('t2')||0),
+    ddd:Math.max(0.5,v('ddd')||5),mdd:Math.max(1,v('mdd')||10),mode:document.getElementById('ddmode').value,
+    wr:Math.min(0.95,Math.max(0.05,(v('wr')||50)/100)),rr:Math.max(0.2,v('rr')||1.6),rp:Math.min(10,Math.max(0.1,v('rp')||0.8)),
+    tpd:Math.max(1,Math.round(v('tpd')||3)),refund:pr.refund,split:pr.split};
+  const cur=evalRisk(cfg.rp,cfg,3000);
+  const grid=[0.25,0.4,0.6,0.8,1.0,1.25,1.5,2.0].map(r=>evalRisk(r,cfg,1500));
+  let best=grid[0];grid.forEach(g=>{if(g.netEv>best.netEv)best=g;});
+  if(cur.netEv>best.netEv)best=cur;
+
+  const expR=cfg.wr*cfg.rr-(1-cfg.wr);
+  let verd='FUNDABLE — Positive Net EV',vc='#3fb950';
+  if(expR<=0||best.netEv<=0){verd='NEGATIVE EV — Improve Edge Before Buying';vc='#f85149';}
+  else if(cur.netEv<=0&&best.netEv>0){verd='RESIZE RISK TO ~'+best.rp.toFixed(2)+'% FOR +EV';vc='#d29922';}
+  set('o_verd',verd,vc);
+  set('o_p1',cur.p1.toFixed(1)+'%');
+  set('o_eval',cur.ev.toFixed(1)+'%');
+  set('o_pay',cur.pay.toFixed(1)+'%',cur.pay>=25?'#3fb950':cur.pay>=10?'#d29922':'#f85149');
+  set('o_fail',cur.fD.toFixed(1)+'% / '+cur.fM.toFixed(1)+'% / '+cur.fT.toFixed(1)+'%');
+  set('o_days',cur.med?cur.med+' trading days':'-');
+  set('o_ev',(cur.netEv>=0?'+$':'-$')+Math.abs(cur.netEv).toFixed(0),cur.netEv>0?'#3fb950':'#f85149');
+  set('o_opt',best.rp.toFixed(2)+'% ('+(best.netEv>=0?'+$':'-$')+Math.abs(best.netEv).toFixed(0)+' EV)',best.netEv>0?'#3fb950':'#f85149');
+
+  let rows='';
+  grid.forEach(g=>{
+    const isBest=Math.abs(g.rp-best.rp)<0.01&&best.netEv>0;
+    const ec=g.netEv>0?'#3fb950':'#f85149';
+    rows+='<tr><td>'+g.rp.toFixed(2)+'%'+(isBest?' <b style="color:#3fb950">★ OPT</b>':'')+'</td><td>'+g.p1.toFixed(1)+'%</td><td>'+g.ev.toFixed(1)+'%</td><td><b>'+g.pay.toFixed(1)+'%</b></td><td>'+g.fD.toFixed(1)+'% / '+g.fM.toFixed(1)+'%</td><td style="color:'+ec+';font-weight:700">'+(g.netEv>=0?'+$':'-$')+Math.abs(g.netEv).toFixed(0)+'</td></tr>';
+  });
+  document.getElementById('tbl').innerHTML=rows;
+
+  const w=[];
+  if(expR<=0)w.push('Expectancy is '+expR.toFixed(2)+'R: without positive edge, every prop challenge has negative expected value.');
+  if(cur.fD>25)w.push('Daily loss limit ('+cfg.ddd+'%) causes '+cur.fD.toFixed(0)+'% of breaches. Lower risk per trade or cap daily losing trades.');
+  if(best.netEv>cur.netEv+40)w.push('Changing risk from '+cfg.rp.toFixed(2)+'% to '+best.rp.toFixed(2)+'% boosts expected net payout by +$'+(best.netEv-cur.netEv).toFixed(0)+' per attempt.');
+  const wb=document.getElementById('warn');wb.innerHTML=w.join('<br>');wb.style.display=w.length?'block':'none';
+}
+document.getElementById('runBtn').addEventListener('click',run);
+document.querySelectorAll('input,select').forEach(e=>{if(e.id!=='preset')e.addEventListener('change',run)});
+run();
+</script>
+</body>
+</html>
