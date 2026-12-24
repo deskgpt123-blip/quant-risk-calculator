@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradingView, Binance &amp; Prop-Firm CSV Quick Auditor &amp; Guide | 트레이딩뷰·거래소 CSV 백테스트·복기 검증기</title>
+<meta name="description" content="Paste or drop any TradingView Strategy Tester 2-row CSV, MT5, Binance, Upbit or prop-firm trade CSV locally in your browser to deduplicate trades and audit Deflated Sharpe Ratio (DSR), Profit Factor, Max Drawdown &amp; losing streaks.">
+<link rel="canonical" href="https://deskgpt123-blip.github.io/quant-risk-calculator/csv-audit-guide/">
+<meta property="og:title" content="TradingView & Exchange CSV Quick Auditor (DSR, PF, Drawdown) · 100% Local Browser Tool">
+<meta property="og:description" content="Deduplicate TradingView 2-row Strategy Tester CSVs and audit Deflated Sharpe Ratio, Profit Factor & streak risk instantly in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://deskgpt123-blip.github.io/quant-risk-calculator/csv-audit-guide/">
+<meta property="og:image" content="https://deskgpt123-blip.github.io/quant-risk-calculator/assets/covers/cover-complete-suite.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://deskgpt123-blip.github.io/quant-risk-calculator/assets/covers/cover-complete-suite.png">
+<link rel="stylesheet" href="/quant-risk-calculator/assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"TradingView & Exchange CSV Quick Auditor","url":"https://deskgpt123-blip.github.io/quant-risk-calculator/csv-audit-guide/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="/quant-risk-calculator/">Quant Risk Tools</a>
+  <a href="/quant-risk-calculator/">Position Size</a>
+  <a href="/quant-risk-calculator/drawdown-recovery/">Drawdown &amp; Ruin</a>
+  <a href="/quant-risk-calculator/liquidation-price/">Futures Liquidation</a>
+  <a href="/quant-risk-calculator/funding-fee-apr/">Funding &amp; Fee APR</a>
+  <a href="/quant-risk-calculator/backtest-sanity/">Backtest Overfit (DSR)</a>
+  <a href="/quant-risk-calculator/prop-firm-challenge/">Prop Firm EV</a>
+  <a class="on" href="/quant-risk-calculator/csv-audit-guide/">CSV Auditor</a>
+  <a href="/quant-risk-calculator/sample-report.html">Sample Reports</a>
+</nav>
+<div class="wrap">
+  <h1>TradingView &amp; Broker CSV Quick Auditor <span style="color:var(--sub);font-weight:400">· 체결 CSV 즉시 검증기</span></h1>
+  <div class="sub">Drop or paste a <b>TradingView Strategy Tester "List of Trades" CSV</b> (auto-deduplicates 2-row Entry/Exit exports), <b>Binance / Bybit / Upbit / MT5 / Korean HTS</b> trade history CSV. 100% client-side JavaScript — your trade log never leaves your device.</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>1. Paste or load trade CSV (로컬 브라우저 전용 · 서버 전송 0%)</h3>
+      <label for="csvfile">Load local .csv file (CSV 파일 불러오기 — UTF-8)</label>
+      <input id="csvfile" type="file" accept=".csv,.txt,.tsv">
+      <label for="trials">Parameter combos tested N (과최적화 검증용 탐색 횟수 N)</label>
+      <input id="trials" type="number" value="30" min="1" max="100000" step="5">
+      <label for="csvtxt">Or paste CSV rows directly (또는 아래에 CSV 붙여넣기)</label>
+      <textarea id="csvtxt" rows="10" style="width:100%;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;padding:10px;font:12px Consolas,monospace;box-sizing:border-box">Trade #,Type,Date/Time,Price USD,Contracts,Profit USD,Profit %
+1,Entry long,2026-11-01 09:00,100.0,2,0,0
+1,Exit long,2026-11-01 15:00,103.5,2,70.0,3.50
+2,Entry short,2026-11-02 10:00,103.2,2,0,0
+2,Exit short,2026-11-02 14:00,104.8,2,-32.0,-1.55
+3,Entry long,2026-11-03 09:30,105.0,2,0,0
+3,Exit long,2026-11-03 16:00,108.4,2,68.0,3.24
+4,Entry long,2026-11-04 09:00,108.0,2,0,0
+4,Exit long,2026-11-04 11:00,106.5,2,-30.0,-1.39
+5,Entry short,2026-11-05 13:00,106.2,2,0,0
+5,Exit short,2026-11-05 15:30,102.4,2,76.0,3.58
+6,Entry long,2026-11-06 09:15,102.8,2,0,0
+6,Exit long,2026-11-06 15:45,105.9,2,62.0,3.02
+7,Entry short,2026-11-09 10:00,106.0,2,0,0
+7,Exit short,2026-11-09 13:30,107.3,2,-26.0,-1.23
+8,Entry long,2026-11-10 09:30,107.5,2,0,0
+8,Exit long,2026-11-10 15:50,111.0,2,70.0,3.26</textarea>
+    </div>
+
+    <div class="card">
+      <h3>2. Instant CSV audit scorecard</h3>
+      <div class="res"><span>Raw rows → Completed trades</span><strong id="o_cnt">-</strong></div>
+      <div class="res"><span>Format detected</span><strong id="o_fmt">-</strong></div>
+      <div class="res"><span>Net PnL / Profit Factor</span><strong id="o_pf">-</strong></div>
+      <div class="res"><span>Win rate / Avg Win : Loss</span><strong id="o_wr">-</strong></div>
+      <div class="res"><span>Expectancy / Half-Kelly %</span><strong id="o_kelly">-</strong></div>
+      <div class="res"><span>Max Drawdown (cumulative PnL)</span><strong id="o_mdd">-</strong></div>
+      <div class="res"><span>Skewness / Kurtosis (tails)</span><strong id="o_tail">-</strong></div>
+      <div class="res"><span>Deflated Sharpe (DSR @ N trials)</span><strong id="o_dsr">-</strong></div>
+      <div class="res"><span>Min Track Record (95% MinTRL)</span><strong id="o_trl">-</strong></div>
+      <div class="res"><span>P(≥5 loss streak in 100 trades)</span><strong id="o_strk">-</strong></div>
+      <div class="warnbox" id="warn"></div>
+    </div>
+  </div>
+
+  <div class="cta">
+    <div>
+      <div style="font-weight:700">Unlock Full Offline HTML Audit Reports, +40 bps Slippage Stress, OHLCV Repair &amp; Prop-Firm $EV Curves</div>
+      <small>Start free with <b>Quant Starter CLI ($0+)</b> or get all 4 offline Python stdlib generators (<b>Backtest Guard + QuantTrade Journal + PropFirm Guard + OHLCV Cleaner</b> — EN/KO HTML reports, 2,000-run Monte Carlo, CP949/UTF-8 support) in the <b>3-in-1 Complete Audit Suite ($29 · Save 49%)</b>.</small>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:230px">
+      <a class="btn" href="https://desksage.gumroad.com/l/quant-complete-audit-suite" style="text-align:center">3-in-1 Complete Suite — $29</a>
+      <a class="btn" href="https://desksage.gumroad.com/l/quant-starter-cli" style="background:#21262d;color:#f0f6fc;border:1px solid #58a6ff;text-align:center">Free Starter CLI — $0+</a>
+    </div>
+  </div>
+
+  <h2>Which Quant Audit Tool Fits Your Workflow? (무설치 웹툴 vs PyPI vs 오프라인 프로 번들 비교)</h2>
+  <div class="card" style="overflow-x:auto;margin-bottom:18px">
+    <table style="width:100%;border-collapse:collapse;font-size:14px;line-height:1.6">
+      <thead>
+        <tr style="border-bottom:1px solid #30363d;text-align:left;color:#79c0ff">
+          <th style="padding:8px">Capability / 기능</th>
+          <th style="padding:8px">7 Free Web Tools</th>
+          <th style="padding:8px">PyPI <code>quant-metrics-lite</code></th>
+          <th style="padding:8px">Starter CLI ($0+)</th>
+          <th style="padding:8px">3-in-1 Pro Suite ($29)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid #21262d"><td style="padding:8px">TradingView 2-Row CSV Deduplication</td><td style="padding:8px">Quick Preview</td><td style="padding:8px">Python API + CLI</td><td style="padding:8px">Terminal CLI</td><td style="padding:8px"><b>Full HTML + JSON</b></td></tr>
+        <tr style="border-bottom:1px solid #21262d"><td style="padding:8px">Deflated Sharpe (DSR) &amp; MinTRL</td><td style="padding:8px">Yes</td><td style="padding:8px">Yes</td><td style="padding:8px">Yes</td><td style="padding:8px"><b>Yes + 70/30 OOS SVG</b></td></tr>
+        <tr style="border-bottom:1px solid #21262d"><td style="padding:8px">+0..+40 bps Slippage Matrix &amp; Top-Winner Removal</td><td style="padding:8px">—</td><td style="padding:8px">—</td><td style="padding:8px">—</td><td style="padding:8px"><b>Included (Backtest Guard)</b></td></tr>
+        <tr style="border-bottom:1px solid #21262d"><td style="padding:8px">Dirty OHLCV Candle Gap &amp; Bad-Tick Repair</td><td style="padding:8px">—</td><td style="padding:8px">Audit summary</td><td style="padding:8px">—</td><td style="padding:8px"><b>Full CSV Repair (<code>ohlcv_clean.py</code>)</b></td></tr>
+        <tr style="border-bottom:1px solid #21262d"><td style="padding:8px">Monthly / Symbol / Weekday Attribution &amp; Tail MC</td><td style="padding:8px">—</td><td style="padding:8px">—</td><td style="padding:8px">—</td><td style="padding:8px"><b>Included (QuantTrade Audit)</b></td></tr>
+        <tr><td style="padding:8px">FTMO / Topstep / Apex Intraday Trailing Optimal $EV</td><td style="padding:8px">Single point</td><td style="padding:8px">API estimator</td><td style="padding:8px">Formula sheet</td><td style="padding:8px"><b>8-Point SVG Curve + Consistency Audit</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Why TradingView &amp; Broker CSVs Break Standard Spreadsheets (한국어·영문 복기 핵심 가이드)</h2>
+  <div class="faq">
+    <p><b>1. The TradingView 2-Row Trap (트레이딩뷰 2줄 중복 함정).</b> Exporting "List of Trades" from TradingView Strategy Tester writes two rows per trade ID (<code>Entry long</code> and <code>Exit long</code>), duplicating the PnL or inserting zero-PnL rows that distort standard deviation, win rate, and Sharpe ratio by ~41%. Always deduplicate by <code>Trade #</code> + <code>Exit</code> row before computing metrics — or run <code>pip install quant-metrics-lite</code>.</p>
+    <p><b>2. Multiple-Testing Bias (파라미터 과최적화 보정).</b> Testing 30–100 indicator settings guarantees finding a Sharpe &gt; 1.8 purely by selection luck. Use Deflated Sharpe Ratio (DSR ≥ 85–95%) and verify break-even extra slippage ≥ 10–15 bps before deploying live capital on Binance, Upbit, Interactive Brokers, or KIS.</p>
+    <p><b>3. Prop-Firm Intraday vs. EOD Drawdown (프랍펌 실시간 vs 마감 기준 추적 낙폭).</b> Under Apex-style Intraday High-Water-Mark trailing drawdown, unrealized intrabar profit raises your liquidation floor even if price pulls back to entry. Optimal risk per trade is typically 35–45% smaller than under FTMO static drawdown. Preview real HTML outputs: <a href="/quant-risk-calculator/sample-report.html">Sample 1: Journal Audit</a> · <a href="/quant-risk-calculator/sample-overfit-report.html">Sample 2: Overfitting Stress</a> · <a href="/quant-risk-calculator/sample-prop-report.html">Sample 3: Prop-Firm EV</a>.</p>
+  </div>
+  <footer>Educational analytics tool, not financial advice. · <a href="https://pypi.org/project/quant-metrics-lite/">PyPI: quant-metrics-lite</a> · <a href="https://github.com/deskgpt123-blip/quant-risk-calculator">Source on GitHub</a></footer>
+</div>
+<script>
+const GAMMA=0.5772156649015329;
+function set(id,t,c){const e=document.getElementById(id);e.textContent=t;e.style.color=c||''}
+function erf(x){const s=x>=0?1:-1;x=Math.abs(x);const t=1/(1+0.3275911*x);
+  return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x));}
+function cdf(x){return 0.5*(1+erf(x/Math.SQRT2))}
+function ppf(p){p=Math.min(1-1e-12,Math.max(1e-12,p));
+  const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+        b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188871972,-13.28068155288572],
+        c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],
+        d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];
+  if(p<0.02425){const q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  if(p>1-0.02425){const q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  const q=p-0.5,r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+}
+function streakProb(q,k,n){
+  let s=new Array(k).fill(0);s[0]=1;let hit=0;
+  for(let i=0;i<n;i++){const ns=new Array(k).fill(0);
+    for(let j=0;j<k;j++){if(!s[j])continue;ns[0]+=s[j]*(1-q);if(j+1>=k)hit+=s[j]*q;else ns[j+1]+=s[j]*q;}
+    s=ns;}
+  return hit;
+}
+function splitCsvLine(line,delim){
+  const out=[];let cur='',inQ=false;
+  for(let i=0;i<line.length;i++){const ch=line[i];
+    if(ch==='"'){inQ=!inQ;continue;}
+    if(ch===delim&&!inQ){out.push(cur.trim());cur='';}else cur+=ch;
+  }
+  out.push(cur.trim());return out;
+}
+function parseNum(s){
+  let c=String(s||'').replace(/[$€£₩%\s,]/g,'').trim();
+  if(c.startsWith('(')&&c.endsWith(')'))c='-'+c.slice(1,-1);
+  const v=parseFloat(c);return isFinite(v)?v:NaN;
+}
+function auditCsv(){
+  const raw=(document.getElementById('csvtxt').value||'').trim();
+  const trials=Math.max(1,Math.round(parseFloat(document.getElementById('trials').value)||1));
+  const lines=raw.split(/\r?\n/).filter(x=>x.trim().length>0);
+  if(lines.length<2){set('o_cnt','Need header + >=3 trades','#f85149');return;}
+  const delim=lines[0].includes('\t')?'\t':(lines[0].split(';').length>lines[0].split(',').length?';':',');
+  const hdr=splitCsvLine(lines[0],delim).map(h=>h.toLowerCase());
+  const typeIdx=hdr.findIndex(h=>h==='type'||h==='구분');
+  let pnlIdx=hdr.findIndex(h=>!h.includes('%')&&(h.includes('profit')||h.includes('pnl')||h.includes('net')||h.includes('손익')));
+  if(pnlIdx<0)pnlIdx=hdr.length-1;
+  const pnls=[];let isTv=false;
+  for(let i=1;i<lines.length;i++){
+    const cols=splitCsvLine(lines[i],delim);
+    if(cols.length<=pnlIdx)continue;
+    if(typeIdx>=0){
+      const tp=(cols[typeIdx]||'').toLowerCase();
+      if(tp.includes('entry')){isTv=true;continue;}
+      if(tp.includes('exit'))isTv=true;
+    }
+    const val=parseNum(cols[pnlIdx]);
+    if(!isNaN(val))pnls.push(val);
+  }
+  const n=pnls.length;
+  set('o_cnt',(lines.length-1)+' rows → '+n+' trades',n>=30?'#3fb950':'#d29922');
+  set('o_fmt',isTv?'TradingView 2-Row Strategy CSV (Deduplicated)':'Standard 1-Row Realized PnL CSV');
+  if(n<3){set('o_pf','Need >= 3 completed trades','#f85149');return;}
+
+  const wins=pnls.filter(x=>x>0),losses=pnls.filter(x=>x<=0);
+  const net=pnls.reduce((a,b)=>a+b,0);
+  const gp=wins.reduce((a,b)=>a+b,0),gl=Math.abs(losses.reduce((a,b)=>a+b,0));
+  const pf=gl>0?(gp/gl):(gp>0?99.9:0);
+  const wr=wins.length/n;
+  const avgW=wins.length?gp/wins.length:0,avgL=losses.length?gl/losses.length:0;
+  const rr=avgL>0?avgW/avgL:0;
+  const expR=rr>0?(wr*rr-(1-wr)):0;
+  const hk=rr>0?Math.max(0,(wr-(1-wr)/rr)*50):0;
+
+  let eq=0,peak=0,mdd=0;
+  for(const x of pnls){eq+=x;if(eq>peak)peak=eq;if(peak-eq>mdd)mdd=peak-eq;}
+
+  const mean=net/n;
+  const variance=pnls.reduce((a,x)=>a+Math.pow(x-mean,2),0)/(n-1);
+  const sd=Math.sqrt(Math.max(1e-12,variance));
+  const sr=mean/sd;
+  const sk=pnls.reduce((a,x)=>a+Math.pow((x-mean)/sd,3),0)/n;
+  const ku=pnls.reduce((a,x)=>a+Math.pow((x-mean)/sd,4),0)/n;
+  const rad=Math.max(0.05,1-sk*sr+((ku-1)/4)*sr*sr);
+  const se=Math.sqrt(rad/(n-1));
+  let sr0=0;
+  if(trials>1){const z1=ppf(1-1/trials),z2=ppf(1-1/(trials*Math.E));sr0=se*((1-GAMMA)*z1+GAMMA*z2);}
+  const dsr=cdf((sr-sr0)/se)*100;
+  const minTrl=sr>1e-6?Math.ceil(1+rad*Math.pow(1.64485/sr,2)):Infinity;
+
+  set('o_pf',(net>=0?'+':'')+net.toFixed(2)+' / PF '+pf.toFixed(2),net>0&&pf>=1.3?'#3fb950':net>0?'#d29922':'#f85149');
+  set('o_wr',(wr*100).toFixed(1)+'% / '+(rr>0?rr.toFixed(2)+'R':'-'));
+  set('o_kelly',(expR>=0?'+':'')+expR.toFixed(2)+'R / '+hk.toFixed(1)+'%');
+  set('o_mdd','-'+mdd.toFixed(2));
+  set('o_tail',sk.toFixed(2)+' / '+ku.toFixed(2));
+  set('o_dsr',dsr.toFixed(1)+'% (SR '+sr.toFixed(2)+' vs SR₀ '+sr0.toFixed(2)+')',dsr>=85?'#3fb950':dsr>=60?'#d29922':'#f85149');
+  set('o_trl',isFinite(minTrl)?minTrl+' trades (have '+n+')':'∞ (no positive edge)',n>=minTrl?'#3fb950':'#d29922');
+  set('o_strk',(streakProb(1-wr,5,100)*100).toFixed(1)+'%');
+
+  const w=[];
+  if(n<30)w.push('Small sample ('+n+' trades): paste your full 100+ trade CSV or run the offline Python kit for 2,000-run block Monte Carlo.');
+  if(dsr<85)w.push('DSR below 85% across N='+trials+' trials: run Backtest Guard Kit offline to check +0..+40 bps slippage & 70/30 OOS decay.');
+  const wb=document.getElementById('warn');wb.innerHTML=w.join('<br>');wb.style.display=w.length?'block':'none';
+}
+document.getElementById('csvtxt').addEventListener('input',auditCsv);
+document.getElementById('trials').addEventListener('input',auditCsv);
+document.getElementById('csvfile').addEventListener('change',function(ev){
+  const f=ev.target.files&&ev.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=e=>{document.getElementById('csvtxt').value=String(e.target.result||'');auditCsv();};
+  r.readAsText(f);
+});
+auditCsv();
+</script>
+</body>
+</html>

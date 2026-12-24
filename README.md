@@ -1,4 +1,4 @@
-# Quant Risk Tools — 6 Free Browser Calculators for Systematic, Crypto & Prop-Firm Traders
+# Quant Risk Tools — 7 Free Browser Calculators for Systematic, Crypto & Prop-Firm Traders
 
 | Free Browser Tool | Live URL |
 |---|---|
@@ -8,14 +8,18 @@
 | 4. Perpetual Funding Rate, Carry APR & Fee Breakeven Calculator | https://deskgpt123-blip.github.io/quant-risk-calculator/funding-fee-apr/ |
 | 5. Backtest Overfitting & Deflated Sharpe Ratio (DSR) Calculator | https://deskgpt123-blip.github.io/quant-risk-calculator/backtest-sanity/ |
 | 6. Prop-Firm Challenge Pass Probability & Optimal Risk $EV Simulator | https://deskgpt123-blip.github.io/quant-risk-calculator/prop-firm-challenge/ |
+| 7. TradingView & Exchange CSV Quick Auditor (2-row deduplication + DSR) | https://deskgpt123-blip.github.io/quant-risk-calculator/csv-audit-guide/ |
 | Sample Report 1 — Realized Trade Journal Audit | https://deskgpt123-blip.github.io/quant-risk-calculator/sample-report.html |
 | Sample Report 2 — Backtest Overfitting & Slippage Stress Audit | https://deskgpt123-blip.github.io/quant-risk-calculator/sample-overfit-report.html |
 | Sample Report 3 — Prop-Firm Challenge Pass & Optimal Sizing Audit | https://deskgpt123-blip.github.io/quant-risk-calculator/sample-prop-report.html |
 
 100% static HTML + vanilla JS, zero tracking, zero backend — your numbers never leave your browser.
 
-## Open-Source Python Micro-Library (MIT)
-- **[`quant-metrics-lite`](https://github.com/deskgpt123-blip/quant-metrics-lite)** — Zero-dependency TradingView Strategy Tester 2-row CSV parser, Deflated Sharpe Ratio (`DSR`), Half-Kelly, and exact Markov losing-streak odds in pure Python stdlib.
+## Official PyPI Package & Open-Source Micro-Library (MIT)
+```bash
+pip install quant-metrics-lite
+```
+- **[`quant-metrics-lite` on PyPI](https://pypi.org/project/quant-metrics-lite/)** · **[GitHub Repo](https://github.com/deskgpt123-blip/quant-metrics-lite)** — Zero-dependency TradingView Strategy Tester 2-row CSV parser, Deflated Sharpe Ratio (`DSR`), Prop-Firm EV estimator, OHLCV candle hygiene check, Half-Kelly, and exact Markov losing-streak odds in pure Python stdlib.
 
 ## Offline Python Pro Kits (Pure Python 3.9+ stdlib · Zero `pip install`)
 - **[Free Starter CLI + Quant Formula Cheat Sheet ($0+)](https://desksage.gumroad.com/l/quant-starter-cli)** — Quick terminal scorecard for TradingView / broker CSVs.
