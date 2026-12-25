@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Strategy Portfolio Kelly, Correlation &amp; Capital Allocation Calculator | 다중 전략 상관관계·자본 배분 계산기</title>
+<meta name="description" content="Free multi-strategy portfolio Kelly criterion, pairwise correlation drawdown &amp; optimal capital allocation simulator for systematic crypto, futures, equity and MT5/TradingView bot portfolios.">
+<link rel="canonical" href="https://deskgpt123-blip.github.io/quant-risk-calculator/portfolio-kelly-sizer/">
+<meta property="og:title" content="Multi-Strategy Portfolio Kelly & Correlation Drawdown Allocator">
+<meta property="og:description" content="Running 2–4 trading bots or strategies? Measure how correlation alters combined Sharpe, tail drawdown and Half-Kelly risk per strategy.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://deskgpt123-blip.github.io/quant-risk-calculator/portfolio-kelly-sizer/">
+<meta property="og:image" content="https://deskgpt123-blip.github.io/quant-risk-calculator/assets/covers/cover-complete-suite.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://deskgpt123-blip.github.io/quant-risk-calculator/assets/covers/cover-complete-suite.png">
+<link rel="stylesheet" href="/quant-risk-calculator/assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Multi-Strategy Portfolio Kelly & Correlation Calculator","url":"https://deskgpt123-blip.github.io/quant-risk-calculator/portfolio-kelly-sizer/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script id="faq-ld" type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does correlation affect the Sharpe ratio of M strategies?", "acceptedAnswer": {"@type": "Answer", "text": "Combining M equal-Sharpe strategies with average pairwise correlation ρ multiplies portfolio Sharpe by √(M ÷ (1 + (M − 1)ρ)) . Three uncorrelated strategies (ρ = 0) boost Sharpe by 1.73×, whereas three crypto momentum bots with ρ = 0.70 only boost Sharpe by 1.12× while tripling gross exposure."}}, {"@type": "Question", "name": "Why simulate crash correlation (ρ_crash)?", "acceptedAnswer": {"@type": "Answer", "text": "Strategies that appear uncorrelated (ρ ≈ 0.15) in calm markets often synchronize to ρ ≥ 0.65 during liquidity shocks or DeFi/exchange deleveraging cascades. Sizing each bot to crash-adjusted Quarter-Kelly prevents simultaneous drawdown breaches."}}, {"@type": "Question", "name": "Can I compute this in Python?", "acceptedAnswer": {"@type": "Answer", "text": "Yes: run pip install -U quant-metrics-lite and call portfolio_kelly_allocation(strategies, avg_correlation=0.25) in pure Python standard library (zero dependencies)."}}]}</script>
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="/quant-risk-calculator/">Quant Risk Tools</a>
+  <a href="/quant-risk-calculator/">Position Size</a>
+  <a href="/quant-risk-calculator/drawdown-recovery/">Drawdown &amp; Ruin</a>
+  <a href="/quant-risk-calculator/liquidation-price/">Futures Liquidation</a>
+  <a href="/quant-risk-calculator/funding-fee-apr/">Funding &amp; Fee APR</a>
+  <a href="/quant-risk-calculator/backtest-sanity/">Backtest Overfit (DSR)</a>
+  <a href="/quant-risk-calculator/prop-firm-challenge/">Prop Firm EV</a>
+  <a class="on" href="/quant-risk-calculator/portfolio-kelly-sizer/">Portfolio Kelly</a>
+  <a href="/quant-risk-calculator/csv-audit-guide/">CSV Auditor</a>
+  <a href="/quant-risk-calculator/sample-report.html">Sample Reports</a>
+</nav>
+<div class="wrap">
+  <h1>Multi-Strategy Portfolio Kelly &amp; Correlation Allocator <span style="color:var(--sub);font-weight:400">· 다중 전략 자본 배분 계산기</span></h1>
+  <div class="sub">Running multiple bots or strategies simultaneously (e.g., Crypto Trend + Funding Carry + Intraday Equities)? When correlation spikes during market crashes, naive standalone Half-Kelly sizing over-leverages your account. Simulate 3,000 correlated paths locally in your browser.</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>1. Strategy edges &amp; pairwise correlation</h3>
+      <label>Strategy A — Win Rate % / Reward:Risk / Current Risk % (전략 A: 추세·돌파 등)</label>
+      <div class="row2">
+        <input id="wr1" type="number" value="44" min="5" max="95" step="1" aria-label="Strategy A win rate">
+        <input id="rr1" type="number" value="2.2" min="0.2" max="20" step="0.1" aria-label="Strategy A payoff">
+      </div>
+      <input id="rp1" type="number" value="1.0" min="0.05" max="15" step="0.1" style="margin-top:6px" aria-label="Strategy A risk pct">
+
+      <label>Strategy B — Win Rate % / Reward:Risk / Current Risk % (전략 B: 역추세·캐리 등)</label>
+      <div class="row2">
+        <input id="wr2" type="number" value="58" min="5" max="95" step="1" aria-label="Strategy B win rate">
+        <input id="rr2" type="number" value="1.35" min="0.2" max="20" step="0.05" aria-label="Strategy B payoff">
+      </div>
+      <input id="rp2" type="number" value="1.0" min="0.05" max="15" step="0.1" style="margin-top:6px" aria-label="Strategy B risk pct">
+
+      <label>Strategy C (0% risk = disabled) — Win Rate % / Reward:Risk / Current Risk %</label>
+      <div class="row2">
+        <input id="wr3" type="number" value="50" min="5" max="95" step="1" aria-label="Strategy C win rate">
+        <input id="rr3" type="number" value="1.7" min="0.2" max="20" step="0.1" aria-label="Strategy C payoff">
+      </div>
+      <input id="rp3" type="number" value="0.8" min="0" max="15" step="0.1" style="margin-top:6px" aria-label="Strategy C risk pct">
+
+      <label>Avg pairwise correlation ρ (-0.25 to +0.90) / Stress crash correlation ρ_crash</label>
+      <div class="row2">
+        <input id="rho" type="number" value="0.25" min="-0.25" max="0.95" step="0.05" aria-label="normal correlation">
+        <input id="rhoc" type="number" value="0.65" min="0" max="0.98" step="0.05" aria-label="crash correlation">
+      </div>
+      <div style="margin-top:12px"><button class="btn" id="runBtn">Simulate 3,000 Correlated Portfolios</button></div>
+    </div>
+
+    <div class="card">
+      <h3>2. Diversification &amp; tail-drawdown audit</h3>
+      <div class="res"><span>Active strategies</span><strong id="o_m">-</strong></div>
+      <div class="res"><span>Diversification Sharpe multiplier (at ρ)</span><strong id="o_mult">-</strong></div>
+      <div class="res"><span>Correlation Kelly scaling factor</span><strong id="o_scale">-</strong></div>
+      <div class="res"><span>P95 Max Drawdown if uncorrelated (ρ = 0)</span><strong id="o_dd0">-</strong></div>
+      <div class="res"><span>P95 Max Drawdown at normal ρ</span><strong id="o_ddn">-</strong></div>
+      <div class="res"><span>P95 Max Drawdown in crash correlation (ρ_crash)</span><strong id="o_ddc">-</strong></div>
+      <div class="res"><span>Median 120-period portfolio return</span><strong id="o_ret">-</strong></div>
+      <div class="res"><span>Recommended Quarter/Half-Kelly cap per leg</span><strong id="o_rec">-</strong></div>
+      <div class="warnbox" id="warn"></div>
+    </div>
+  </div>
+
+  <h2>Optimal per-strategy risk &amp; capital weight breakdown</h2>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Strategy</th><th>Expectancy (R)</th><th>Standalone Half-Kelly</th><th>Corr-Adjusted Half-Kelly (at ρ)</th><th>Crash-Safe Quarter-Kelly</th><th>Optimal Weight %</th></tr></thead>
+      <tbody id="tbl"></tbody>
+    </table>
+  </div>
+
+  <div class="cta">
+    <div>
+      <div style="font-weight:700">Audit Every Strategy CSV Offline Before Combining Them Live (Save 20% with code <code>QUANT20</code>)</div>
+      <small>Verify each strategy's true Deflated Sharpe, +40 bps slippage decay, monthly/symbol attribution &amp; prop-firm trailing drawdown EV offline with the <b>3-in-1 Quant Trader Complete Audit Suite ($23.20 with code QUANT20 · reg. $29 / $57 value)</b> — or grab the <b>Free Starter CLI ($0+)</b>.</small>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:235px">
+      <a class="btn" href="https://desksage.gumroad.com/l/quant-complete-audit-suite/QUANT20" style="text-align:center">3-in-1 Suite — $23.20 (QUANT20)</a>
+      <a class="btn" href="https://desksage.gumroad.com/l/quant-starter-cli" style="background:#21262d;color:#f0f6fc;border:1px solid #58a6ff;text-align:center">Free Starter CLI — $0+</a>
+    </div>
+  </div>
+
+  <h2>Why multi-strategy correlation breaks naive Kelly sizing</h2>
+  <div class="faq">
+    <p><b>How does correlation affect the Sharpe ratio of M strategies?</b> Combining M equal-Sharpe strategies with average pairwise correlation ρ multiplies portfolio Sharpe by <b>√(M ÷ (1 + (M − 1)ρ))</b>. Three uncorrelated strategies (ρ = 0) boost Sharpe by 1.73×, whereas three crypto momentum bots with ρ = 0.70 only boost Sharpe by 1.12× while tripling gross exposure.</p>
+    <p><b>Why simulate crash correlation (ρ_crash)?</b> Strategies that appear uncorrelated (ρ ≈ 0.15) in calm markets often synchronize to ρ ≥ 0.65 during liquidity shocks or DeFi/exchange deleveraging cascades. Sizing each bot to crash-adjusted Quarter-Kelly prevents simultaneous drawdown breaches.</p>
+    <p><b>Can I compute this in Python?</b> Yes: run <code>pip install -U quant-metrics-lite</code> and call <code>portfolio_kelly_allocation(strategies, avg_correlation=0.25)</code> in pure Python standard library (zero dependencies).</p>
+  </div>
+  <footer>Educational portfolio simulator, not financial advice. · <a href="https://pypi.org/project/quant-metrics-lite/">PyPI: quant-metrics-lite</a> · <a href="https://github.com/deskgpt123-blip/quant-risk-calculator">Source on GitHub</a></footer>
+</div>
+<script>
+function v(id){return parseFloat(document.getElementById(id).value)}
+function set(id,t,c){const e=document.getElementById(id);e.textContent=t;e.style.color=c||''}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function normInv(u){
+  u=Math.min(1-1e-9,Math.max(1e-9,u));
+  const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],
+        b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],
+        c=[-0.007784894002430293,-0.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],
+        d=[0.007784695709041462,0.3224671290700398,2.445134137142996,3.754408661907416];
+  if(u<0.02425){const q=Math.sqrt(-2*Math.log(u));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  if(u>1-0.02425){const q=Math.sqrt(-2*Math.log(1-u));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  const q=u-0.5,r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+}
+function simCorrDD(strats,rhoVal,sims){
+  const m=strats.length,R=rng(9001+Math.round((rhoVal+1)*1000));
+  const rEff=m>1?Math.min(0.98,Math.max(-1/(m-1)+0.02,rhoVal)):0;
+  const cCommon=rEff>=0?Math.sqrt(rEff):0,cIdio=rEff>=0?Math.sqrt(1-rEff):1;
+  const th=strats.map(s=>normInv(1-s.wr));
+  const dds=[],rets=[];
+  for(let s=0;s<sims;s++){
+    let eq=1,peak=1,mdd=0;
+    for(let t=0;t<120;t++){
+      const zCommon=normInv(R());
+      let stepPct=0;
+      for(let j=0;j<m;j++){
+        const zIdio=normInv(R());
+        const z=rEff>=0?(cCommon*zCommon+cIdio*zIdio):(j===0?zCommon:(-Math.abs(rEff)*zCommon+Math.sqrt(1-rEff*rEff)*zIdio));
+        const win=z>th[j];
+        stepPct+=win?(strats[j].rp*strats[j].rr):(-strats[j].rp);
+      }
+      eq*=Math.max(0.02,1+stepPct);
+      if(eq>peak)peak=eq;
+      const dd=1-eq/peak;if(dd>mdd)mdd=dd;
+    }
+    dds.push(mdd);rets.push(eq-1);
+  }
+  dds.sort((a,b)=>a-b);rets.sort((a,b)=>a-b);
+  return{p95dd:dds[Math.floor(0.95*sims)]*100,medRet:rets[Math.floor(0.5*sims)]*100};
+}
+function run(){
+  const raw=[
+    {name:'Strategy A',wr:(v('wr1')||44)/100,rr:Math.max(0.2,v('rr1')||2.2),rp:Math.max(0,(v('rp1')||1))/100},
+    {name:'Strategy B',wr:(v('wr2')||58)/100,rr:Math.max(0.2,v('rr2')||1.35),rp:Math.max(0,(v('rp2')||1))/100},
+    {name:'Strategy C',wr:(v('wr3')||50)/100,rr:Math.max(0.2,v('rr3')||1.7),rp:Math.max(0,(v('rp3')||0))/100}
+  ].filter(s=>s.rp>0.0001);
+  const m=raw.length;
+  if(!m){set('o_m','Enable >= 1 strategy','#f85149');return;}
+  const minRho=m>1?(-1/(m-1)+0.03):0;
+  const rho=Math.min(0.95,Math.max(minRho,v('rho')||0));
+  const rhoc=Math.min(0.98,Math.max(rho,v('rhoc')||0.65));
+
+  const denom=1+(m-1)*rho,denomC=1+(m-1)*rhoc;
+  const mult=Math.sqrt(m/Math.max(0.05,denom));
+  const scale=1/Math.max(0.35,denom),scaleC=0.5/Math.max(0.35,denomC);
+
+  const s0=simCorrDD(raw,0,1500),sn=simCorrDD(raw,rho,3000),sc=simCorrDD(raw,rhoc,1500);
+
+  set('o_m',m+' active leg'+(m>1?'s':''));
+  set('o_mult',mult.toFixed(2)+'x Sharpe boost',mult>=1.3?'#3fb950':'#d29922');
+  set('o_scale',(scale*100).toFixed(0)+'% of standalone Kelly');
+  set('o_dd0','-'+s0.p95dd.toFixed(1)+'%');
+  set('o_ddn','-'+sn.p95dd.toFixed(1)+'%',sn.p95dd>25?'#d29922':'#3fb950');
+  set('o_ddc','-'+sc.p95dd.toFixed(1)+'%',sc.p95dd>30?'#f85149':sc.p95dd>18?'#d29922':'#3fb950');
+  set('o_ret',(sn.medRet>=0?'+':'')+sn.medRet.toFixed(1)+'%',sn.medRet>0?'#3fb950':'#f85149');
+
+  let hkSum=0;
+  const rowsData=raw.map(s=>{
+    const expR=s.wr*s.rr-(1-s.wr);
+    const hk=Math.max(0,(s.wr-(1-s.wr)/s.rr)*0.5)*100;
+    hkSum+=hk;
+    return{...s,expR,hk,adjHk:hk*scale,crashQk:hk*scaleC};
+  });
+  const avgSafe=rowsData.reduce((a,x)=>a+x.crashQk,0)/m;
+  set('o_rec',avgSafe>0?'~'+Math.min(2.0,avgSafe).toFixed(2)+'% — '+Math.min(3.5,avgSafe*1.6).toFixed(2)+'% / leg':'No positive edge','#79c0ff');
+
+  let htmlRows='';
+  rowsData.forEach(r=>{
+    const wt=hkSum>0?(r.hk/hkSum*100):(100/m);
+    const ec=r.expR>0?'#3fb950':'#f85149';
+    htmlRows+='<tr><td><b>'+r.name+'</b> ('+(r.rp*100).toFixed(2)+'% now)</td><td style="color:'+ec+'">'+(r.expR>=0?'+':'')+r.expR.toFixed(2)+'R</td><td>'+r.hk.toFixed(2)+'%</td><td><b>'+r.adjHk.toFixed(2)+'%</b></td><td style="color:#79c0ff">'+r.crashQk.toFixed(2)+'%</td><td>'+wt.toFixed(1)+'%</td></tr>';
+  });
+  document.getElementById('tbl').innerHTML=htmlRows;
+
+  const w=[];
+  if(rowsData.some(r=>r.expR<=0))w.push('At least one enabled strategy has ≤ 0 expectancy: diversification cannot rescue a negative-expectancy leg.');
+  if(sc.p95dd>s0.p95dd*1.35)w.push('Correlation tail amplification: crash correlation (ρ='+rhoc.toFixed(2)+') widens 95th-pct drawdown from -'+s0.p95dd.toFixed(1)+'% to -'+sc.p95dd.toFixed(1)+'%.');
+  const totRisk=raw.reduce((a,s)=>a+s.rp*100,0);
+  if(totRisk>5.0)w.push('Simultaneous risk across all legs is '+totRisk.toFixed(1)+'% of equity if stops trigger together during a macro shock.');
+  const wb=document.getElementById('warn');wb.innerHTML=w.join('<br>');wb.style.display=w.length?'block':'none';
+}
+document.getElementById('runBtn').addEventListener('click',run);
+document.querySelectorAll('input').forEach(e=>e.addEventListener('change',run));
+run();
+</script>
+</body>
+</html>

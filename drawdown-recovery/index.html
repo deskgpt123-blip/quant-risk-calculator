@@ -14,6 +14,7 @@
 <meta name="twitter:image" content="https://deskgpt123-blip.github.io/quant-risk-calculator/assets/covers/cover-quanttrade-audit.png">
 <link rel="stylesheet" href="/quant-risk-calculator/assets/style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Drawdown Recovery & Risk of Ruin Calculator","url":"https://deskgpt123-blip.github.io/quant-risk-calculator/drawdown-recovery/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script id="faq-ld" type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does a 50% drawdown need a 100% gain?", "acceptedAnswer": {"@type": "Answer", "text": "Losses and gains compound on different bases. After losing half, the remaining capital must double to return to the peak. Recovery gain = 1 ÷ (1 − drawdown) − 1."}}, {"@type": "Question", "name": "What does \"risk of ruin\" mean here?", "acceptedAnswer": {"@type": "Answer", "text": "The share of simulated paths where equity fell from a running peak by at least your limit at any point within N trades. Set the limit to the drawdown at which you would stop trading the system, or a prop-firm max-loss rule."}}, {"@type": "Question", "name": "What is Assumptions?", "acceptedAnswer": {"@type": "Answer", "text": "Each trade wins (+R:R × risk) or loses (−1 × risk) independently with your win rate, risk is a fixed % of current equity, and there are no fees. Real trades have variable outcomes and streaks can cluster, so treat the result as a lower bound on risk."}}, {"@type": "Question", "name": "How do I lower the probability?", "acceptedAnswer": {"@type": "Answer", "text": "Reduce risk per trade. Halving risk usually cuts the bad-case drawdown roughly in half and the ruin probability by much more, at the cost of slower growth."}}]}</script>
 </head>
 <body>
 <nav class="top">
@@ -24,6 +25,7 @@
   <a href="/quant-risk-calculator/funding-fee-apr/">Funding &amp; Fee APR</a>
   <a href="/quant-risk-calculator/backtest-sanity/">Backtest Overfit (DSR)</a>
   <a href="/quant-risk-calculator/prop-firm-challenge/">Prop Firm EV</a>
+  <a href="/quant-risk-calculator/portfolio-kelly-sizer/">Portfolio Kelly</a>
   <a href="/quant-risk-calculator/csv-audit-guide/">CSV Auditor</a>
   <a href="/quant-risk-calculator/sample-report.html">Sample Reports</a>
 </nav>
@@ -74,9 +76,9 @@
       <div style="font-weight:700">Run this on your real trades instead of assumptions</div>
       <small>QuantTrade Audit Kit bootstraps your actual trade history (any CSV) and reports P50/P95/P99 tail drawdown, probability of hitting your limit, drawdown duration, monthly and per-symbol stats. Offline, one Python file.</small>
     </div>
-    <div><a class="btn" href="https://desksage.gumroad.com/l/quanttrade-audit-kit">Get the Audit Kit — $19</a>
+    <div><a class="btn" href="https://desksage.gumroad.com/l/quanttrade-audit-kit/QUANT20">Get the Audit Kit — $19</a>
     <div style="margin-top:6px;font-size:12px"><a href="/quant-risk-calculator/sample-report.html">See a sample report →</a></div></div>
-  </div>
+  <div id="ag-offer-bar" style="margin-top:10px;padding-top:8px;border-top:1px dashed #30363d;font-size:12.5px;color:#c9d1d9;width:100%">💡 <b>Reader Launch Offer:</b> Auto-apply 20% off with <a href="https://desksage.gumroad.com/l/quant-complete-audit-suite/QUANT20" style="color:#3fb950;font-weight:700">3-in-1 Complete Offline Suite ($23.20 w/ QUANT20 · Reg. $29)</a> or download the <a href="https://desksage.gumroad.com/l/quant-starter-cli" style="color:#79c0ff;font-weight:700">Free Offline Python Starter CLI ($0+)</a> · <code>pip install quant-metrics-lite</code></div></div>
 
   <h2>FAQ</h2>
   <div class="faq">

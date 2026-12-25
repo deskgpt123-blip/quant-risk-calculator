@@ -15,6 +15,7 @@
 <meta name="twitter:image" content="https://deskgpt123-blip.github.io/quant-risk-calculator/assets/covers/cover-backtest-guard.png">
 <link rel="stylesheet" href="/quant-risk-calculator/assets/style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Backtest Overfitting & Deflated Sharpe Ratio Calculator","url":"https://deskgpt123-blip.github.io/quant-risk-calculator/backtest-sanity/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script id="faq-ld" type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is Why standard Sharpe lies after optimization?", "acceptedAnswer": {"@type": "Answer", "text": "Even on pure random-walk noise (true Sharpe = 0), testing N = 50 indicator combinations yields a positive best-of-50 Sharpe by sheer luck. DSR raises the benchmark hurdle SR₀ as N grows and penalizes negative skewness, fat tails (kurtosis &gt; 3) and short trade counts."}}, {"@type": "Question", "name": "What is Rule of thumb?", "acceptedAnswer": {"@type": "Answer", "text": "Aim for DSR ≥ 85–95% , completed trades exceeding MinTRL , and a break-even extra cost ≥ 10–15 bps round-trip so live spread, funding and market impact do not erase your paper profit."}}, {"@type": "Question", "name": "Already trading live?", "acceptedAnswer": {"@type": "Answer", "text": "Audit realized trade CSVs with QuantTrade Audit Kit v1.1 or simulate drawdowns with the Drawdown &amp; Risk-of-Ruin calculator ."}}]}</script>
 </head>
 <body>
 <nav class="top">
@@ -25,6 +26,7 @@
   <a href="/quant-risk-calculator/funding-fee-apr/">Funding &amp; Fee APR</a>
   <a class="on" href="/quant-risk-calculator/backtest-sanity/">Backtest Overfit (DSR)</a>
   <a href="/quant-risk-calculator/prop-firm-challenge/">Prop Firm EV</a>
+  <a href="/quant-risk-calculator/portfolio-kelly-sizer/">Portfolio Kelly</a>
   <a href="/quant-risk-calculator/csv-audit-guide/">CSV Auditor</a>
   <a href="/quant-risk-calculator/sample-report.html">Sample Reports</a>
 </nav>
@@ -74,16 +76,16 @@
       <small>Backtest Guard Kit runs DSR, +0..+40 bps slippage stress tables, top-winner removal, chronological 70/30 Out-of-Sample decay, block-bootstrap Monte Carlo and OHLCV bad-tick cleaning in ~1 second. Pure Python stdlib, zero upload.</small>
     </div>
     <div>
-      <a class="btn" href="https://desksage.gumroad.com/l/backtest-overfit-guard">Get Backtest Guard Kit — $19</a>
+      <a class="btn" href="https://desksage.gumroad.com/l/backtest-overfit-guard/QUANT20">Get Backtest Guard Kit — $19</a>
       <div style="margin-top:6px;font-size:12px"><a href="/quant-risk-calculator/sample-overfit-report.html">See sample overfitting report →</a></div>
     </div>
-  </div>
+  <div id="ag-offer-bar" style="margin-top:10px;padding-top:8px;border-top:1px dashed #30363d;font-size:12.5px;color:#c9d1d9;width:100%">💡 <b>Reader Launch Offer:</b> Auto-apply 20% off with <a href="https://desksage.gumroad.com/l/quant-complete-audit-suite/QUANT20" style="color:#3fb950;font-weight:700">3-in-1 Complete Offline Suite ($23.20 w/ QUANT20 · Reg. $29)</a> or download the <a href="https://desksage.gumroad.com/l/quant-starter-cli" style="color:#79c0ff;font-weight:700">Free Offline Python Starter CLI ($0+)</a> · <code>pip install quant-metrics-lite</code></div></div>
 
   <h2>How Deflated Sharpe Ratio (DSR) catches curve-fitting</h2>
   <div class="faq">
     <p><b>Why standard Sharpe lies after optimization.</b> Even on pure random-walk noise (true Sharpe = 0), testing N = 50 indicator combinations yields a positive best-of-50 Sharpe by sheer luck. DSR raises the benchmark hurdle SR₀ as N grows and penalizes negative skewness, fat tails (kurtosis &gt; 3) and short trade counts.</p>
     <p><b>Rule of thumb.</b> Aim for <b>DSR ≥ 85–95%</b>, completed trades exceeding <b>MinTRL</b>, and a <b>break-even extra cost ≥ 10–15 bps</b> round-trip so live spread, funding and market impact do not erase your paper profit.</p>
-    <p><b>Already trading live?</b> Audit realized trade CSVs with <a href="https://desksage.gumroad.com/l/quanttrade-audit-kit">QuantTrade Audit Kit v1.1</a> or simulate drawdowns with the <a href="/quant-risk-calculator/drawdown-recovery/">Drawdown &amp; Risk-of-Ruin calculator</a>.</p>
+    <p><b>Already trading live?</b> Audit realized trade CSVs with <a href="https://desksage.gumroad.com/l/quanttrade-audit-kit/QUANT20">QuantTrade Audit Kit v1.1</a> or simulate drawdowns with the <a href="/quant-risk-calculator/drawdown-recovery/">Drawdown &amp; Risk-of-Ruin calculator</a>.</p>
   </div>
   <footer>Educational calculator, not financial advice. · <a href="https://github.com/deskgpt123-blip/quant-risk-calculator">Source on GitHub</a></footer>
 </div>

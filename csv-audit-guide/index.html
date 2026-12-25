@@ -15,6 +15,7 @@
 <meta name="twitter:image" content="https://deskgpt123-blip.github.io/quant-risk-calculator/assets/covers/cover-complete-suite.png">
 <link rel="stylesheet" href="/quant-risk-calculator/assets/style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"TradingView & Exchange CSV Quick Auditor","url":"https://deskgpt123-blip.github.io/quant-risk-calculator/csv-audit-guide/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script id="faq-ld" type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is 1. The TradingView 2-Row Trap (트레이딩뷰 2줄 중복 함정)?", "acceptedAnswer": {"@type": "Answer", "text": "Exporting \"List of Trades\" from TradingView Strategy Tester writes two rows per trade ID ( Entry long and Exit long ), duplicating the PnL or inserting zero-PnL rows that distort standard deviation, win rate, and Sharpe ratio by ~41%. Always deduplicate by Trade # + Exit row before computing metrics — or run pip install quant-metrics-lite ."}}, {"@type": "Question", "name": "What is 2. Multiple-Testing Bias (파라미터 과최적화 보정)?", "acceptedAnswer": {"@type": "Answer", "text": "Testing 30–100 indicator settings guarantees finding a Sharpe &gt; 1.8 purely by selection luck. Use Deflated Sharpe Ratio (DSR ≥ 85–95%) and verify break-even extra slippage ≥ 10–15 bps before deploying live capital on Binance, Upbit, Interactive Brokers, or KIS."}}, {"@type": "Question", "name": "What is 3. Prop-Firm Intraday vs. EOD Drawdown (프랍펌 실시간 vs 마감 기준 추적 낙폭)?", "acceptedAnswer": {"@type": "Answer", "text": "Under Apex-style Intraday High-Water-Mark trailing drawdown, unrealized intrabar profit raises your liquidation floor even if price pulls back to entry. Optimal risk per trade is typically 35–45% smaller than under FTMO static drawdown. Preview real HTML outputs: Sample 1: Journal Audit · Sample 2: Overfitting Stress · Sample 3: Prop-Firm EV ."}}]}</script>
 </head>
 <body>
 <nav class="top">
@@ -81,7 +82,7 @@
       <small>Start free with <b>Quant Starter CLI ($0+)</b> or get all 4 offline Python stdlib generators (<b>Backtest Guard + QuantTrade Journal + PropFirm Guard + OHLCV Cleaner</b> — EN/KO HTML reports, 2,000-run Monte Carlo, CP949/UTF-8 support) in the <b>3-in-1 Complete Audit Suite ($29 · Save 49%)</b>.</small>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;min-width:230px">
-      <a class="btn" href="https://desksage.gumroad.com/l/quant-complete-audit-suite" style="text-align:center">3-in-1 Complete Suite — $29</a>
+      <a class="btn" href="https://desksage.gumroad.com/l/quant-complete-audit-suite/QUANT20" style="text-align:center">3-in-1 Complete Suite — $29</a>
       <a class="btn" href="https://desksage.gumroad.com/l/quant-starter-cli" style="background:#21262d;color:#f0f6fc;border:1px solid #58a6ff;text-align:center">Free Starter CLI — $0+</a>
     </div>
   </div>
@@ -92,7 +93,7 @@
       <thead>
         <tr style="border-bottom:1px solid #30363d;text-align:left;color:#79c0ff">
           <th style="padding:8px">Capability / 기능</th>
-          <th style="padding:8px">7 Free Web Tools</th>
+          <th style="padding:8px">8 Free Web Tools</th>
           <th style="padding:8px">PyPI <code>quant-metrics-lite</code></th>
           <th style="padding:8px">Starter CLI ($0+)</th>
           <th style="padding:8px">3-in-1 Pro Suite ($29)</th>
