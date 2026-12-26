@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Execution Slippage, Maker/Taker Fee Drag &amp; Strategy Breakeven Calculator | 슬리피지·수수료 손익분기 계산기</title>
+<meta name="description" content="Free trading slippage &amp; maker/taker fee breakeven calculator: stress-test your strategy across +0 to +40 bps execution cost, find exact breakeven bps, and measure annual fee drag in your browser.">
+<link rel="canonical" href="https://deskgpt123-blip.github.io/quant-risk-calculator/slippage-breakeven/">
+<meta property="og:title" content="Execution Slippage, Maker/Taker Fee Drag & Strategy Breakeven Calculator">
+<meta property="og:description" content="Find the exact basis points (bps) of slippage and exchange fees that turn your backtest Profit Factor below 1.00.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://deskgpt123-blip.github.io/quant-risk-calculator/slippage-breakeven/">
+<meta property="og:image" content="https://deskgpt123-blip.github.io/quant-risk-calculator/assets/covers/cover-backtest-guard.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://deskgpt123-blip.github.io/quant-risk-calculator/assets/covers/cover-backtest-guard.png">
+<link rel="stylesheet" href="/quant-risk-calculator/assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Execution Slippage & Fee Breakeven Calculator","url":"https://deskgpt123-blip.github.io/quant-risk-calculator/slippage-breakeven/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script id="faq-ld" type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is a basis point (bps) in trading execution?", "acceptedAnswer": {"@type": "Answer", "text": "One basis point equals 0.01% of trade notional ($1 per $10,000 traded). Entering and exiting a crypto perpetual futures trade via market orders at 0.055% taker fee costs 11.0 bps in exchange fees alone — before bid-ask spread and stop-loss slippage."}}, {"@type": "Question", "name": "How is the exact break-even cost ceiling computed?", "acceptedAnswer": {"@type": "Answer", "text": "Gross edge in bps equals (win_rate × avg_win_% − loss_rate × avg_loss_%) × 100. Whenever total round-trip fees plus slippage exceed this bps ceiling, net expectancy turns negative regardless of win rate or position sizing."}}, {"@type": "Question", "name": "Can I run this slippage matrix on a real trade CSV in Python?", "acceptedAnswer": {"@type": "Answer", "text": "Yes: install our zero-dependency MIT micro-library via pip install -U quant-metrics-lite and call slippage_breakeven_bps(pnls, avg_notional_usd=5000) ."}}]}</script>
+</head>
+<body>
+<nav class="top">
+  <a class="brand" href="/quant-risk-calculator/">Quant Risk Tools</a>
+  <a href="/quant-risk-calculator/">Position Size</a>
+  <a href="/quant-risk-calculator/drawdown-recovery/">Drawdown &amp; Ruin</a>
+  <a href="/quant-risk-calculator/liquidation-price/">Futures Liquidation</a>
+  <a href="/quant-risk-calculator/funding-fee-apr/">Funding &amp; Fee APR</a>
+  <a href="/quant-risk-calculator/backtest-sanity/">Backtest Overfit (DSR)</a>
+  <a class="on" href="/quant-risk-calculator/slippage-breakeven/">Slippage B/E</a>
+  <a href="/quant-risk-calculator/prop-firm-challenge/">Prop Firm EV</a>
+  <a href="/quant-risk-calculator/portfolio-kelly-sizer/">Portfolio Kelly</a>
+  <a href="/quant-risk-calculator/csv-audit-guide/">CSV Auditor</a>
+  <a href="/quant-risk-calculator/sample-report.html">Sample Reports</a>
+</nav>
+<div class="wrap">
+  <h1>Execution Slippage &amp; Fee Breakeven Calculator <span style="color:var(--sub);font-weight:400">· 슬리피지·수수료 손익분기 계산기</span></h1>
+  <div class="sub">High-frequency scalpers, TradingView strategies, and crypto perp bots often show Profit Factor 1.6+ at zero slippage — then bleed live because round-trip taker fees + spread + stop-market impact consume 12–18 bps per trade. Stress-test your exact execution cost ceiling locally in your browser.</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>1. Strategy edge &amp; execution profile</h3>
+      <label>Account equity $ / Average notional per trade $ (운용 자산 / 1회 평균 주문 총액)</label>
+      <div class="row2">
+        <input id="eq" type="number" value="10000" min="100" step="500" aria-label="equity">
+        <input id="notional" type="number" value="5000" min="50" step="250" aria-label="notional">
+      </div>
+      <label>Trades per month / Zero-fee backtest win rate % (월 거래 횟수 / 무비용 승률 %)</label>
+      <div class="row2">
+        <input id="tpm" type="number" value="45" min="1" max="5000" step="1" aria-label="trades per month">
+        <input id="wr" type="number" value="50" min="5" max="95" step="0.5" aria-label="win rate">
+      </div>
+      <label>Avg gross win % of notional / Avg gross loss % of notional (평균 이익률 % / 평균 손실률 %)</label>
+      <div class="row2">
+        <input id="aw" type="number" value="0.85" min="0.02" max="50" step="0.05" aria-label="avg win pct">
+        <input id="al" type="number" value="0.55" min="0.02" max="50" step="0.05" aria-label="avg loss pct">
+      </div>
+      <label>One-way Maker fee % / One-way Taker fee % (지정가 / 시장가 편도 수수료 %)</label>
+      <div class="row2">
+        <input id="mfee" type="number" value="0.02" min="0" max="1" step="0.005" aria-label="maker fee">
+        <input id="tfee" type="number" value="0.055" min="0" max="1" step="0.005" aria-label="taker fee">
+      </div>
+      <label>Maker fill share % (0% = all market orders) / Extra round-trip slippage bps</label>
+      <div class="row2">
+        <input id="mshare" type="number" value="30" min="0" max="100" step="5" aria-label="maker share">
+        <input id="slip" type="number" value="5" min="0" max="100" step="0.5" aria-label="extra slippage bps">
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>2. Execution breakeven &amp; fee-drag audit</h3>
+      <div class="res"><span>Gross edge per trade (before fees/slippage)</span><strong id="o_gross">-</strong></div>
+      <div class="res"><span>Blended round-trip exchange fee</span><strong id="o_fee">-</strong></div>
+      <div class="res"><span>Total round-trip execution cost (fees + slippage)</span><strong id="o_totcost">-</strong></div>
+      <div class="res"><span>Net edge per trade (after live costs)</span><strong id="o_net">-</strong></div>
+      <div class="res"><span>Live Profit Factor (gross → net)</span><strong id="o_pf">-</strong></div>
+      <div class="res"><span>Exact Break-Even Total Cost Ceiling</span><strong id="o_be">-</strong></div>
+      <div class="res"><span>Remaining Extra Slippage Safety Margin</span><strong id="o_margin">-</strong></div>
+      <div class="res"><span>Annual fee + slippage drag (% of account equity)</span><strong id="o_anndrag">-</strong></div>
+      <div class="res"><span>Monthly savings if entry switched to 80% Maker</span><strong id="o_makersave">-</strong></div>
+      <div class="warnbox" id="warn"></div>
+    </div>
+  </div>
+
+  <h2>+0 to +40 bps Extra Slippage Stress Matrix (Monthly Net PnL &amp; Profit Factor)</h2>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Extra Slippage Tier</th><th>Total Round-Trip Cost</th><th>Net Edge / Trade</th><th>Net Profit Factor</th><th>Monthly Net PnL ($)</th><th>Status</th></tr></thead>
+      <tbody id="tbl"></tbody>
+    </table>
+  </div>
+
+  <div class="cta">
+    <div>
+      <div style="font-weight:700">Stress-Test Your Actual TradingView / Exchange Trade CSV Across +0..+40 bps Offline</div>
+      <small><b>Backtest Guard Kit v1.0</b> reads your exact historical trade CSV (auto-deduplicating TradingView 2-row exports), computes exact per-trade slippage breakeven bps, Deflated Sharpe Ratio (DSR), top-winner removal, 70/30 OOS decay &amp; repairs dirty OHLCV candles.</small>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:240px">
+      <a class="btn" href="https://desksage.gumroad.com/l/backtest-overfit-guard/QUANT20" style="text-align:center">Backtest Guard — $15.20 (QUANT20)</a>
+      <a class="btn" href="https://desksage.gumroad.com/l/quant-complete-audit-suite/QUANT20" style="background:#3fb950;color:#0d1117;text-align:center">4-in-1 Suite — $23.20 (Save 69%)</a>
+      <div style="font-size:12px;text-align:center"><a href="/quant-risk-calculator/sample-overfit-report.html">Preview sample HTML stress report →</a></div>
+    </div>
+  </div>
+
+  <h2>How execution cost breakeven is calculated</h2>
+  <div class="faq">
+    <p><b>What is a basis point (bps) in trading execution?</b> One basis point equals 0.01% of trade notional ($1 per $10,000 traded). Entering and exiting a crypto perpetual futures trade via market orders at 0.055% taker fee costs 11.0 bps in exchange fees alone — before bid-ask spread and stop-loss slippage.</p>
+    <p><b>How is the exact break-even cost ceiling computed?</b> Gross edge in bps equals (win_rate × avg_win_% − loss_rate × avg_loss_%) × 100. Whenever total round-trip fees plus slippage exceed this bps ceiling, net expectancy turns negative regardless of win rate or position sizing.</p>
+    <p><b>Can I run this slippage matrix on a real trade CSV in Python?</b> Yes: install our zero-dependency MIT micro-library via <code>pip install -U quant-metrics-lite</code> and call <code>slippage_breakeven_bps(pnls, avg_notional_usd=5000)</code>.</p>
+  </div>
+  <footer>Educational execution cost simulator, not financial advice. · <a href="https://pypi.org/project/quant-metrics-lite/">PyPI: quant-metrics-lite</a> · <a href="https://github.com/deskgpt123-blip/quant-risk-calculator">Source on GitHub</a></footer>
+</div>
+<script>
+function v(id){return parseFloat(document.getElementById(id).value)}
+function set(id,t,c){const e=document.getElementById(id);e.textContent=t;e.style.color=c||''}
+function fmt(x,d){return isFinite(x)?x.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}):'-'}
+function calc(){
+  const eq=Math.max(100,v('eq')||10000),notional=Math.max(10,v('notional')||5000);
+  const tpm=Math.max(1,v('tpm')||45),wr=Math.min(99,Math.max(1,v('wr')||50))/100;
+  const aw=Math.max(0.01,v('aw')||0.85)/100,al=Math.max(0.01,v('al')||0.55)/100;
+  const mfee=Math.max(0,v('mfee')||0)/100,tfee=Math.max(0,v('tfee')||0)/100;
+  const mshare=Math.min(100,Math.max(0,v('mshare')||0))/100,slipBps=Math.max(0,v('slip')||0);
+
+  const grossPct=wr*aw-(1-wr)*al,grossBps=grossPct*10000,grossUsd=notional*grossPct;
+  const oneWayFee=mshare*mfee+(1-mshare)*tfee,rtFeeBps=2*oneWayFee*10000;
+  const totCostBps=rtFeeBps+slipBps,totCostPct=totCostBps/10000;
+  const netBps=grossBps-totCostBps,netUsd=notional*(netBps/10000);
+
+  const grossPF=(wr*aw)/Math.max(1e-9,(1-wr)*al);
+  const netWin=Math.max(0,aw-totCostPct),netLoss=al+totCostPct;
+  const netPF=(wr*netWin)/Math.max(1e-9,(1-wr)*netLoss);
+  const safetyMargin=grossBps-totCostBps;
+  const annDragPct=(tpm*12*notional*totCostPct)/eq*100;
+
+  const optOneWay=0.80*mfee+0.20*tfee;
+  const optSaveMonth=Math.max(0,(rtFeeBps-2*optOneWay*10000)/10000*notional*tpm);
+
+  set('o_gross',(grossBps>=0?'+':'')+grossBps.toFixed(1)+' bps ($'+(grossUsd>=0?'+':'')+fmt(grossUsd,2)+')',grossBps>0?'#3fb950':'#f85149');
+  set('o_fee',rtFeeBps.toFixed(1)+' bps ($'+fmt(notional*rtFeeBps/10000,2)+')');
+  set('o_totcost',totCostBps.toFixed(1)+' bps ($'+fmt(notional*totCostPct,2)+')','#f2cc60');
+  set('o_net',(netBps>=0?'+':'')+netBps.toFixed(1)+' bps ($'+(netUsd>=0?'+':'')+fmt(netUsd,2)+'/trd)',netBps>0?'#3fb950':'#f85149');
+  set('o_pf',grossPF.toFixed(2)+' → '+netPF.toFixed(2),netPF>=1.25?'#3fb950':netPF>=1.0?'#f2cc60':'#f85149');
+  set('o_be',Math.max(0,grossBps).toFixed(1)+' bps round-trip');
+  set('o_margin',(safetyMargin>=0?'+':'')+safetyMargin.toFixed(1)+' bps',safetyMargin>=10?'#3fb950':safetyMargin>0?'#f2cc60':'#f85149');
+  set('o_anndrag',annDragPct.toFixed(1)+'% of equity / yr',annDragPct>40?'#f85149':annDragPct>20?'#f2cc60':'');
+  set('o_makersave','+$'+fmt(optSaveMonth,2)+' / mo','#79c0ff');
+
+  const tiers=[0,5,10,15,20,30,40];
+  let rows='';
+  tiers.forEach(extra=>{
+    const cBps=rtFeeBps+slipBps+extra,cPct=cBps/10000;
+    const nBps=grossBps-cBps,mPnl=tpm*notional*(nBps/10000);
+    const nw=Math.max(0,aw-cPct),nl=al+cPct,pf=(wr*nw)/Math.max(1e-9,(1-wr)*nl);
+    const col=pf>=1.25?'#3fb950':pf>=1.0?'#f2cc60':'#f85149';
+    const st=pf>=1.25?'ROBUST':pf>=1.0?'THIN BUFFER':'EDGE ERASED';
+    rows+='<tr><td><b>+'+extra+' bps</b></td><td>'+cBps.toFixed(1)+' bps</td><td style="color:'+col+'">'+(nBps>=0?'+':'')+nBps.toFixed(1)+' bps</td><td style="color:'+col+';font-weight:700">'+pf.toFixed(2)+'</td><td style="color:'+col+'">'+(mPnl>=0?'+$':'-$')+fmt(Math.abs(mPnl),2)+'</td><td style="color:'+col+'">'+st+'</td></tr>';
+  });
+  document.getElementById('tbl').innerHTML=rows;
+
+  const w=[];
+  if(grossBps<=0)w.push('Gross edge is ≤ 0 bps even before fees: increase payoff ratio or win rate first.');
+  else if(safetyMargin<=0)w.push('Live execution costs ('+totCostBps.toFixed(1)+' bps) exceed your strategy gross edge ('+grossBps.toFixed(1)+' bps): this system loses money live.');
+  else if(safetyMargin<8)w.push('Thin execution buffer ('+safetyMargin.toFixed(1)+' bps): a volatile FOMC/CPI spread widening or stop-market slippage spike can erase live profits. Target >= 10–12 bps margin or shift entries to limit/maker orders.');
+  if(annDragPct>35)w.push('High turnover fee drag: annual execution costs consume '+annDragPct.toFixed(0)+'% of total account equity. Higher-timeframe signals or maker limit entries drastically improve net compounding.');
+  const wb=document.getElementById('warn');wb.innerHTML=w.join('<br>');wb.style.display=w.length?'block':'none';
+}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',calc));calc();
+</script>
+</body>
+</html>

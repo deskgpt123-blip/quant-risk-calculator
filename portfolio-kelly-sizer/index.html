@@ -10,9 +10,9 @@
 <meta property="og:description" content="Running 2–4 trading bots or strategies? Measure how correlation alters combined Sharpe, tail drawdown and Half-Kelly risk per strategy.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://deskgpt123-blip.github.io/quant-risk-calculator/portfolio-kelly-sizer/">
-<meta property="og:image" content="https://deskgpt123-blip.github.io/quant-risk-calculator/assets/covers/cover-complete-suite.png">
+<meta property="og:image" content="https://deskgpt123-blip.github.io/quant-risk-calculator/assets/covers/cover-carry-portfolio.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://deskgpt123-blip.github.io/quant-risk-calculator/assets/covers/cover-complete-suite.png">
+<meta name="twitter:image" content="https://deskgpt123-blip.github.io/quant-risk-calculator/assets/covers/cover-carry-portfolio.png">
 <link rel="stylesheet" href="/quant-risk-calculator/assets/style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Multi-Strategy Portfolio Kelly & Correlation Calculator","url":"https://deskgpt123-blip.github.io/quant-risk-calculator/portfolio-kelly-sizer/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <script id="faq-ld" type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does correlation affect the Sharpe ratio of M strategies?", "acceptedAnswer": {"@type": "Answer", "text": "Combining M equal-Sharpe strategies with average pairwise correlation ρ multiplies portfolio Sharpe by √(M ÷ (1 + (M − 1)ρ)) . Three uncorrelated strategies (ρ = 0) boost Sharpe by 1.73×, whereas three crypto momentum bots with ρ = 0.70 only boost Sharpe by 1.12× while tripling gross exposure."}}, {"@type": "Question", "name": "Why simulate crash correlation (ρ_crash)?", "acceptedAnswer": {"@type": "Answer", "text": "Strategies that appear uncorrelated (ρ ≈ 0.15) in calm markets often synchronize to ρ ≥ 0.65 during liquidity shocks or DeFi/exchange deleveraging cascades. Sizing each bot to crash-adjusted Quarter-Kelly prevents simultaneous drawdown breaches."}}, {"@type": "Question", "name": "Can I compute this in Python?", "acceptedAnswer": {"@type": "Answer", "text": "Yes: run pip install -U quant-metrics-lite and call portfolio_kelly_allocation(strategies, avg_correlation=0.25) in pure Python standard library (zero dependencies)."}}]}</script>
@@ -25,6 +25,7 @@
   <a href="/quant-risk-calculator/liquidation-price/">Futures Liquidation</a>
   <a href="/quant-risk-calculator/funding-fee-apr/">Funding &amp; Fee APR</a>
   <a href="/quant-risk-calculator/backtest-sanity/">Backtest Overfit (DSR)</a>
+  <a href="/quant-risk-calculator/slippage-breakeven/">Slippage B/E</a>
   <a href="/quant-risk-calculator/prop-firm-challenge/">Prop Firm EV</a>
   <a class="on" href="/quant-risk-calculator/portfolio-kelly-sizer/">Portfolio Kelly</a>
   <a href="/quant-risk-calculator/csv-audit-guide/">CSV Auditor</a>
@@ -91,10 +92,10 @@
   <div class="cta">
     <div>
       <div style="font-weight:700">Audit Every Strategy CSV Offline Before Combining Them Live (Save 20% with code <code>QUANT20</code>)</div>
-      <small>Verify each strategy's true Deflated Sharpe, +40 bps slippage decay, monthly/symbol attribution &amp; prop-firm trailing drawdown EV offline with the <b>3-in-1 Quant Trader Complete Audit Suite ($23.20 with code QUANT20 · reg. $29 / $57 value)</b> — or grab the <b>Free Starter CLI ($0+)</b>.</small>
+      <small>Verify each strategy's true Deflated Sharpe, +40 bps slippage decay, monthly/symbol attribution &amp; prop-firm trailing drawdown EV offline with the <b>4-in-1 Quant Trader Complete Audit Suite v2.1 ($23.20 with code QUANT20 · reg. $29 / $76 value)</b> — or grab the <b>Free Starter CLI ($0+)</b>.</small>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;min-width:235px">
-      <a class="btn" href="https://desksage.gumroad.com/l/quant-complete-audit-suite/QUANT20" style="text-align:center">3-in-1 Suite — $23.20 (QUANT20)</a>
+      <a class="btn" href="https://desksage.gumroad.com/l/quant-complete-audit-suite/QUANT20" style="text-align:center">4-in-1 Suite — $23.20 (QUANT20)</a>
       <a class="btn" href="https://desksage.gumroad.com/l/quant-starter-cli" style="background:#21262d;color:#f0f6fc;border:1px solid #58a6ff;text-align:center">Free Starter CLI — $0+</a>
     </div>
   </div>

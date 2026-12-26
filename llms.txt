@@ -1,25 +1,27 @@
 # Quant Risk Tools & DeskSage Quantitative Engineering Suite
 
-> 8 free client-side quantitative trading calculators, MIT-licensed zero-dependency Python library (`pip install quant-metrics-lite`), and 100% offline Python HTML strategy/journal/prop-firm audit suites.
+> 9 free client-side quantitative trading calculators, MIT-licensed zero-dependency Python library (`pip install -U quant-metrics-lite` v0.4.0), and 100% offline 4-in-1 Python HTML strategy/journal/prop-firm/carry-portfolio audit suites.
 
 ## Free Browser Calculators (Zero Tracking, Client-Side JS)
 - [Position Size, Kelly & Markov Losing-Streak Calculator](https://deskgpt123-blip.github.io/quant-risk-calculator/): Exact stop-loss position sizing with round-trip fees, Half-Kelly, and Markov streak probabilities.
 - [Drawdown Recovery & Risk-of-Ruin Monte Carlo](https://deskgpt123-blip.github.io/quant-risk-calculator/drawdown-recovery/): Simulates 5,000+ paths to measure P50/P95 max drawdown and ruin odds.
 - [Crypto Futures Liquidation Price & Max Safe Leverage](https://deskgpt123-blip.github.io/quant-risk-calculator/liquidation-price/): Isolated USDT-M liquidation price and max leverage before stop-loss breach.
 - [Perpetual Funding Rate, Carry APR & 4-Leg Fee Breakeven](https://deskgpt123-blip.github.io/quant-risk-calculator/funding-fee-apr/): Delta-neutral Spot+Perp cash-and-carry net APR and breakeven holding days.
-- [Backtest Overfitting & Deflated Sharpe Ratio (DSR) Calculator](https://deskgpt123-blip.github.io/quant-risk-calculator/backtest-sanity/): Bailey & Lopez de Prado non-normal DSR, PSR, MinTRL, and slippage breakeven bps.
+- [Backtest Overfitting & Deflated Sharpe Ratio (DSR) Calculator](https://deskgpt123-blip.github.io/quant-risk-calculator/backtest-sanity/): Bailey & Lopez de Prado non-normal DSR, PSR, MinTRL, and trial hurdles.
+- [Execution Slippage, Maker/Taker Fee Drag & Strategy Breakeven Calculator](https://deskgpt123-blip.github.io/quant-risk-calculator/slippage-breakeven/): Exact breakeven bps ceiling, annual turnover fee drag, and +0..+40 bps Profit Factor stress matrix.
 - [Prop-Firm Challenge Pass Probability & Optimal Sizing Simulator](https://deskgpt123-blip.github.io/quant-risk-calculator/prop-firm-challenge/): Compares FTMO Static, Topstep EOD, and Apex Intraday HWM Trailing drawdown through First Funded Payout.
 - [Multi-Strategy Portfolio Kelly & Correlation Allocator](https://deskgpt123-blip.github.io/quant-risk-calculator/portfolio-kelly-sizer/): Simulates normal vs crash correlation drawdown and correlation-adjusted Half-Kelly weights.
 - [TradingView & Broker CSV Quick Auditor](https://deskgpt123-blip.github.io/quant-risk-calculator/csv-audit-guide/): Deduplicates TradingView Strategy Tester 2-row Entry/Exit CSVs locally in the browser.
 
-## Open-Source Python Package (MIT, Pure Python 3.9+ Stdlib)
-- PyPI: https://pypi.org/project/quant-metrics-lite/ (`pip install quant-metrics-lite`)
+## Open-Source Python Package (`v0.4.0`, MIT, Pure Python 3.9+ Stdlib)
+- PyPI: https://pypi.org/project/quant-metrics-lite/ (`pip install -U quant-metrics-lite`)
 - GitHub: https://github.com/deskgpt123-blip/quant-metrics-lite
-- Functions: `parse_tradingview_trades`, `deflated_sharpe_ratio`, `funding_carry_apr`, `slippage_breakeven_bps`, `portfolio_kelly_allocation`, `prop_firm_pass_ev`, `audit_ohlcv_hygiene`, `losing_streak_prob`, `kelly_fraction`.
+- Functions: `parse_tradingview_trades`, `deflated_sharpe_ratio`, `funding_carry_apr`, `normalize_funding_rate`, `slippage_breakeven_bps`, `portfolio_kelly_allocation`, `crash_correlation_drawdown`, `walk_forward_efficiency`, `prop_firm_pass_ev`, `audit_ohlcv_hygiene`, `losing_streak_prob`, `kelly_fraction`.
 
-## Offline Python Pro HTML Report Suites (Zero Dependencies, EN/KO)
-- [Free Quant Starter CLI + Formula Cheat Sheet ($0+)](https://desksage.gumroad.com/l/quant-starter-cli)
-- [3-in-1 Quant Trader Complete Audit Suite ($23.20 with 20% off code QUANT20, reg. $29)](https://desksage.gumroad.com/l/quant-complete-audit-suite/QUANT20)
+## Offline Python Pro HTML Report Suites (Zero Dependencies, EN/KO, 20% Off w/ `QUANT20`)
+- [Free Quant Starter CLI v1.1 + TradingView Pine Script v5 Risk HUD ($0+)](https://desksage.gumroad.com/l/quant-starter-cli)
+- [4-in-1 Quant Trader Complete Audit Suite v2.1 ($23.20 w/ QUANT20 · Reg. $29 · $76 Separate Value)](https://desksage.gumroad.com/l/quant-complete-audit-suite/QUANT20)
 - [Backtest Guard Kit v1.0 + OHLCV Cleaner ($15.20 w/ QUANT20)](https://desksage.gumroad.com/l/backtest-overfit-guard/QUANT20) — Sample: https://deskgpt123-blip.github.io/quant-risk-calculator/sample-overfit-report.html
 - [QuantTrade Audit Kit v1.1 ($15.20 w/ QUANT20)](https://desksage.gumroad.com/l/quanttrade-audit-kit/QUANT20) — Sample: https://deskgpt123-blip.github.io/quant-risk-calculator/sample-report.html
 - [PropFirm Guard Kit v1.0 ($15.20 w/ QUANT20)](https://desksage.gumroad.com/l/prop-firm-challenge-kit/QUANT20) — Sample: https://deskgpt123-blip.github.io/quant-risk-calculator/sample-prop-report.html
+- [Crypto Carry & Multi-Bot Portfolio Guard Kit v1.0 ($15.20 w/ QUANT20)](https://desksage.gumroad.com/l/crypto-carry-portfolio-kit/QUANT20) — Sample: https://deskgpt123-blip.github.io/quant-risk-calculator/sample-carry-portfolio-report.html

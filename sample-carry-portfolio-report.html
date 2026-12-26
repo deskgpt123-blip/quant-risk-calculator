@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-Bot Crash Correlation &amp; Crypto Funding Carry Audit Report</title>
+<style>
+body{margin:0;background:#0b0f17;color:#e6edf3;font:14.5px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:26px 20px 48px}
+h1{margin:0 0 6px;font-size:25px;color:#f0f6fc}
+h2{margin:26px 0 10px;font-size:18px;color:#79c0ff;border-bottom:1px solid #21262d;padding-bottom:6px}
+.sub{color:#8b949e;font-size:13px;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:13px 15px}
+.kpi span{display:block;color:#8b949e;font-size:12px}
+.kpi strong{font-size:20px;font-family:Consolas,monospace;color:#f0f6fc}
+.card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px;margin-bottom:16px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid #21262d;text-align:left}
+th{color:#8b949e;font-weight:600;background:#0d1117}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700;background:#1f2d24;color:#3fb950;border:1px solid #2ea043}
+</style>
+<meta name="description" content="Sample multi-bot crash correlation & crypto perpetual funding carry audit report: calm vs crisis correlation heatmap, Crash-Safe Quarter-Kelly weights, and 1h/4h/8h normalized 4-leg fee breakeven."><link rel="canonical" href="https://deskgpt123-blip.github.io/quant-risk-calculator/sample-carry-portfolio-report.html"></head>
+<body><div style="position:sticky;top:0;z-index:9;background:#1f2937;border-bottom:1px solid #f2cc60;padding:10px 16px;font:13.5px -apple-system,Segoe UI,sans-serif;color:#e6edf3;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+<span><b>Sample 4 · Multi-Bot Crash-ρ Kelly &amp; Crypto Carry</b> · <a href="https://deskgpt123-blip.github.io/quant-risk-calculator/sample-report.html" style="color:#79c0ff">1: Journal</a> · <a href="https://deskgpt123-blip.github.io/quant-risk-calculator/sample-overfit-report.html" style="color:#3fb950">2: Overfitting</a> · <a href="https://deskgpt123-blip.github.io/quant-risk-calculator/sample-prop-report.html" style="color:#d2a8ff">3: Prop-Firm EV</a></span>
+<span><a href="https://desksage.gumroad.com/l/quant-starter-cli" style="color:#f2cc60;margin-right:10px;font-weight:700">Free CLI+Pine ($0+)</a><a href="https://desksage.gumroad.com/l/crypto-carry-portfolio-kit/QUANT20" style="background:#f2cc60;color:#0d1117;font-weight:700;padding:7px 11px;border-radius:6px;text-decoration:none;margin-right:6px">Carry &amp; Portfolio Kit — $15.20</a><a href="https://desksage.gumroad.com/l/quant-complete-audit-suite/QUANT20" style="background:#3fb950;color:#0d1117;font-weight:700;padding:7px 11px;border-radius:6px;text-decoration:none">4-in-1 Suite — $23.20 (Save 69%)</a></span></div>
+
+<div class="wrap">
+  <div><span class="badge">Crypto Carry &amp; Multi-Bot Portfolio Guard v1.0.0</span></div>
+  <h1 style="margin-top:8px">Multi-Bot Crash Correlation &amp; Crypto Funding Carry Audit Report</h1>
+  <div class="sub">Generated 2026-12-26 15:12 · 100% Offline Pure Python Stdlib · 4 Strategies (140 periods)</div>
+
+  <div class="kpis">
+    <div class="kpi"><span>Normal Pairwise ρ / Tail Crash ρ</span><strong>+0.04 → <span style="color:#f85149">+0.70</span></strong></div>
+    <div class="kpi"><span>Sharpe Boost (Normal → Crisis)</span><strong>1.90× → <span style="color:#f2cc60">1.14×</span></strong></div>
+    <div class="kpi"><span>P95 Tail DD (Uncorr → Crisis)</span><strong>-21.5% → <span style="color:#f85149">-36.8% (1.71×)</span></strong></div>
+    <div class="kpi"><span>Realized Portfolio Return / MDD</span><strong style="color:#3fb950">+129.2% <span style="color:#8b949e">/ -19.8%</span></strong></div>
+  </div>
+
+  <h2>1. Combined Multi-Bot Portfolio Equity Curve (SVG)</h2>
+  <div class="card"><svg viewBox="0 0 760 210" style="width:100%;height:auto;background:#0d1117;border:1px solid #21262d;border-radius:10px"><polygon points="40.0,186.0 40.0,163.7 45.0,167.2 50.0,171.1 55.0,176.1 60.0,178.9 65.0,176.6 70.0,179.5 75.0,176.2 80.0,178.8 85.0,178.2 90.0,178.0 95.0,175.5 100.0,175.4 105.0,172.2 110.0,171.5 115.0,176.4 120.0,179.4 125.0,179.4 130.0,182.0 135.0,186.0 140.0,182.2 145.0,176.5 150.0,176.3 155.0,176.0 160.0,172.7 165.0,173.4 170.0,173.4 175.0,176.4 180.0,179.6 185.0,176.4 190.0,176.5 195.0,173.3 200.0,168.9 205.0,166.2 210.0,162.5 215.0,154.1 220.0,149.6 225.0,145.9 230.0,142.7 235.0,146.2 240.0,143.4 245.0,140.5 250.0,140.6 255.0,138.4 260.0,143.2 265.0,139.5 270.0,139.9 275.0,149.0 280.0,150.1 285.0,150.4 290.0,153.8 295.0,157.4 300.0,154.3 305.0,147.3 310.0,148.6 315.0,145.0 320.0,143.8 325.0,139.6 330.0,135.8 335.0,139.7 340.0,137.0 345.0,137.9 350.0,138.9 355.0,140.0 360.0,143.8 365.0,144.0 370.0,147.6 375.0,147.2 380.0,148.6 385.0,149.2 390.0,152.5 395.0,152.6 400.0,149.1 405.0,147.4 410.0,145.7 415.0,145.9 420.0,146.5 425.0,143.7 430.0,145.3 435.0,145.1 440.0,148.1 445.0,144.6 450.0,144.8 455.0,142.0 460.0,138.8 465.0,135.4 470.0,135.5 475.0,136.5 480.0,133.3 485.0,132.9 490.0,132.2 495.0,132.3 500.0,124.0 505.0,129.5 510.0,133.5 515.0,134.1 520.0,132.1 525.0,127.2 530.0,123.1 535.0,118.6 540.0,116.8 545.0,111.8 550.0,112.9 555.0,109.4 560.0,104.6 565.0,100.8 570.0,96.4 575.0,91.7 580.0,86.8 585.0,92.3 590.0,94.7 595.0,90.3 600.0,99.7 605.0,95.2 610.0,99.2 615.0,99.7 620.0,98.8 625.0,91.7 630.0,91.5 635.0,92.1 640.0,94.0 645.0,91.6 650.0,90.8 655.0,85.9 660.0,72.3 665.0,71.1 670.0,71.5 675.0,73.5 680.0,73.4 685.0,67.6 690.0,73.8 695.0,66.3 700.0,64.9 705.0,53.8 710.0,54.1 715.0,48.3 720.0,49.3 725.0,42.5 730.0,39.9 735.0,24.0 740.0,18.0 740.0,186.0" fill="rgba(63,185,80,0.14)"/><polyline points="40.0,163.7 45.0,167.2 50.0,171.1 55.0,176.1 60.0,178.9 65.0,176.6 70.0,179.5 75.0,176.2 80.0,178.8 85.0,178.2 90.0,178.0 95.0,175.5 100.0,175.4 105.0,172.2 110.0,171.5 115.0,176.4 120.0,179.4 125.0,179.4 130.0,182.0 135.0,186.0 140.0,182.2 145.0,176.5 150.0,176.3 155.0,176.0 160.0,172.7 165.0,173.4 170.0,173.4 175.0,176.4 180.0,179.6 185.0,176.4 190.0,176.5 195.0,173.3 200.0,168.9 205.0,166.2 210.0,162.5 215.0,154.1 220.0,149.6 225.0,145.9 230.0,142.7 235.0,146.2 240.0,143.4 245.0,140.5 250.0,140.6 255.0,138.4 260.0,143.2 265.0,139.5 270.0,139.9 275.0,149.0 280.0,150.1 285.0,150.4 290.0,153.8 295.0,157.4 300.0,154.3 305.0,147.3 310.0,148.6 315.0,145.0 320.0,143.8 325.0,139.6 330.0,135.8 335.0,139.7 340.0,137.0 345.0,137.9 350.0,138.9 355.0,140.0 360.0,143.8 365.0,144.0 370.0,147.6 375.0,147.2 380.0,148.6 385.0,149.2 390.0,152.5 395.0,152.6 400.0,149.1 405.0,147.4 410.0,145.7 415.0,145.9 420.0,146.5 425.0,143.7 430.0,145.3 435.0,145.1 440.0,148.1 445.0,144.6 450.0,144.8 455.0,142.0 460.0,138.8 465.0,135.4 470.0,135.5 475.0,136.5 480.0,133.3 485.0,132.9 490.0,132.2 495.0,132.3 500.0,124.0 505.0,129.5 510.0,133.5 515.0,134.1 520.0,132.1 525.0,127.2 530.0,123.1 535.0,118.6 540.0,116.8 545.0,111.8 550.0,112.9 555.0,109.4 560.0,104.6 565.0,100.8 570.0,96.4 575.0,91.7 580.0,86.8 585.0,92.3 590.0,94.7 595.0,90.3 600.0,99.7 605.0,95.2 610.0,99.2 615.0,99.7 620.0,98.8 625.0,91.7 630.0,91.5 635.0,92.1 640.0,94.0 645.0,91.6 650.0,90.8 655.0,85.9 660.0,72.3 665.0,71.1 670.0,71.5 675.0,73.5 680.0,73.4 685.0,67.6 690.0,73.8 695.0,66.3 700.0,64.9 705.0,53.8 710.0,54.1 715.0,48.3 720.0,49.3 725.0,42.5 730.0,39.9 735.0,24.0 740.0,18.0" fill="none" stroke="#3fb950" stroke-width="2.6"/><text x="44" y="22" fill="#8b949e" font-size="11" font-family="Consolas">Peak 229.2</text><text x="44" y="202" fill="#8b949e" font-size="11" font-family="Consolas">Start 100.0 → End 229.2</text></svg></div>
+
+  <h2>2. Per-Bot Correlation-Adjusted Half-Kelly & Crash-Safe Quarter-Kelly Allocation</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Bot / Strategy</th><th>Win %</th><th>Payoff</th><th>Expectancy</th><th>Sharpe</th><th>Standalone ½-Kelly</th><th>Normal-ρ ½-Kelly</th><th>Crash-Safe ¼-Kelly</th><th>Weight %</th></tr></thead>
+      <tbody><tr><td><b>BTC_Breakout_Bot</b></td><td>39.3%</td><td>2.07</td><td style='color:#3fb950'>+0.21R</td><td>2.10</td><td>4.99%</td><td><b>4.49%</b></td><td style='color:#79c0ff;font-weight:700'>0.81%</td><td>13.9%</td></tr><tr><td><b>ETH_MeanReversion_Bot</b></td><td>50.7%</td><td>1.21</td><td style='color:#3fb950'>+0.12R</td><td>1.68</td><td>5.04%</td><td><b>4.53%</b></td><td style='color:#79c0ff;font-weight:700'>0.81%</td><td>14.1%</td></tr><tr><td><b>SOL_Momentum_Bot</b></td><td>37.1%</td><td>2.09</td><td style='color:#3fb950'>+0.15R</td><td>1.49</td><td>3.52%</td><td><b>3.17%</b></td><td style='color:#79c0ff;font-weight:700'>0.57%</td><td>9.8%</td></tr><tr><td><b>DeltaNeutral_Carry_Desk</b></td><td>71.4%</td><td>1.06</td><td style='color:#3fb950'>+0.47R</td><td>7.53</td><td>22.21%</td><td><b>19.96%</b></td><td style='color:#79c0ff;font-weight:700'>3.58%</td><td>62.1%</td></tr></tbody>
+    </table>
+  </div>
+
+  <h2>3. Empirical Pairwise Correlation Matrix (Calm vs Tail-Drawdown Synchronization)</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Strategy</th><th>BTC_Breakout_Bot</th><th>ETH_MeanReversion_Bot</th><th>SOL_Momentum_Bot</th><th>DeltaNeutral_Carry_Desk</th></tr></thead>
+      <tbody><tr><td><b>BTC_Breakout_Bot</b></td><td style="background:#161b22;text-align:center;font-family:Consolas">+1.00</td><td style="background:rgba(63,185,80,0.18);text-align:center;font-family:Consolas">-0.05</td><td style="background:rgba(63,185,80,0.18);text-align:center;font-family:Consolas">-0.07</td><td style="background:rgba(63,185,80,0.18);text-align:center;font-family:Consolas">+0.16</td></tr><tr><td><b>ETH_MeanReversion_Bot</b></td><td style="background:rgba(63,185,80,0.18);text-align:center;font-family:Consolas">-0.05</td><td style="background:#161b22;text-align:center;font-family:Consolas">+1.00</td><td style="background:rgba(63,185,80,0.18);text-align:center;font-family:Consolas">+0.14</td><td style="background:rgba(63,185,80,0.18);text-align:center;font-family:Consolas">+0.04</td></tr><tr><td><b>SOL_Momentum_Bot</b></td><td style="background:rgba(63,185,80,0.18);text-align:center;font-family:Consolas">-0.07</td><td style="background:rgba(63,185,80,0.18);text-align:center;font-family:Consolas">+0.14</td><td style="background:#161b22;text-align:center;font-family:Consolas">+1.00</td><td style="background:rgba(63,185,80,0.18);text-align:center;font-family:Consolas">+0.02</td></tr><tr><td><b>DeltaNeutral_Carry_Desk</b></td><td style="background:rgba(63,185,80,0.18);text-align:center;font-family:Consolas">+0.16</td><td style="background:rgba(63,185,80,0.18);text-align:center;font-family:Consolas">+0.04</td><td style="background:rgba(63,185,80,0.18);text-align:center;font-family:Consolas">+0.02</td><td style="background:#161b22;text-align:center;font-family:Consolas">+1.00</td></tr></tbody>
+    </table>
+  </div>
+
+  <h2>4. Delta-Neutral Spot+Perp Funding Carry Leaderboard (Normalized 1h/4h/8h & 4-Leg Fee Drag)</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Asset</th><th>Venue (Schedule)</th><th>Interval</th><th>8h-Equiv Rate</th><th>Gross Notional APR</th><th>Net Deployed APR</th><th>4-Leg Breakeven</th><th>14d Net $ ($10k)</th><th>Short Liq Buffer</th></tr></thead>
+      <tbody><tr><td><b>HYPE</b></td><td>Hyperliquid (1h)</td><td>1h</td><td>+0.0392%</td><td>42.92%</td><td style='color:#3fb950;font-weight:700'>23.75%</td><td>2.38d</td><td>$+136.64</td><td>+49.3%</td></tr><tr><td><b>SUI</b></td><td>Gate.io (4h)</td><td>4h</td><td>+0.0336%</td><td>36.79%</td><td style='color:#3fb950;font-weight:700'>19.66%</td><td>2.78d</td><td>$+113.12</td><td>+49.3%</td></tr><tr><td><b>SOL</b></td><td>Hyperliquid (1h)</td><td>1h</td><td>+0.0288%</td><td>31.54%</td><td style='color:#3fb950;font-weight:700'>16.16%</td><td>3.24d</td><td>$+92.96</td><td>+49.3%</td></tr><tr><td><b>ETH</b></td><td>Bitget (8h)</td><td>8h</td><td>+0.0255%</td><td>27.92%</td><td style='color:#3fb950;font-weight:700'>13.75%</td><td>3.66d</td><td>$+79.10</td><td>+49.3%</td></tr><tr><td><b>LINK</b></td><td>Kraken Perp (1h Norm)</td><td>1h</td><td>+0.0253%</td><td>27.66%</td><td style='color:#3fb950;font-weight:700'>13.58%</td><td>3.69d</td><td>$+78.11</td><td>+49.3%</td></tr><tr><td><b>DOGE</b></td><td>Gate.io (1h)</td><td>1h</td><td>+0.0248%</td><td>27.16%</td><td style='color:#3fb950;font-weight:700'>13.24%</td><td>3.76d</td><td>$+76.16</td><td>+49.3%</td></tr><tr><td><b>XRP</b></td><td>Bitget (8h)</td><td>8h</td><td>+0.0220%</td><td>24.09%</td><td style='color:#3fb950;font-weight:700'>11.19%</td><td>4.24d</td><td>$+64.40</td><td>+49.3%</td></tr><tr><td><b>BTC</b></td><td>Kraken Perp (1h Norm)</td><td>1h</td><td>+0.0214%</td><td>23.44%</td><td style='color:#3fb950;font-weight:700'>10.76%</td><td>4.36d</td><td>$+61.93</td><td>+49.3%</td></tr></tbody>
+    </table>
+  </div>
+  <div class="sub" style="margin-top:20px">Quantitative engineering and portfolio risk verification software — not financial advice.</div>
+</div>
+</body>
+</html>
