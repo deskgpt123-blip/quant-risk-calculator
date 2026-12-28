@@ -1,6 +1,13 @@
-# Quant Risk Tools & DeskSage Quantitative Engineering Suite
+# Quant Risk Tools & DeskSage Quantitative Engineering Suite + Async Contract Desk
 
-> 9 free client-side quantitative trading calculators, MIT-licensed zero-dependency Python library (`pip install -U quant-metrics-lite` v0.4.0), and 100% offline 4-in-1 Python HTML strategy/journal/prop-firm/carry-portfolio audit suites.
+> 9 free client-side quantitative trading calculators, MIT-licensed zero-dependency Python library (`pip install -U quant-metrics-lite` v0.4.0), 100% offline 4-in-1 Python HTML strategy/journal/prop-firm/carry-portfolio audit suites, and an Asynchronous Quantitative Engineering Contract Desk ($49 Done-For-You Strategy & Prop-Firm Risk Audit · $99 Custom Pine Script v5 / Python Backtester & Data Pipeline Build).
+
+## Async Done-For-You Audit ($49) & Custom Quant Engineering Desk ($99) — Zero Meetings, 24h–48h Turnaround
+- [Async Quant & Python Automation Contract Desk (/hire/)](https://deskgpt123-blip.github.io/quant-risk-calculator/hire/): Fixed-price asynchronous quantitative engineering services with free pre-order feasibility & mini-sample quotes.
+- [Done-For-You Strategy, Backtest & Prop-Firm Risk Audit Service ($49 USD · 24h Async)](https://desksage.gumroad.com/l/dfy-strategy-risk-audit): Submit any TradingView (2-row), MT4/MT5, Binance, Bybit, or IBKR trade CSV/Gist link + target prop-firm rules; receive a cleansed dataset, Deflated Sharpe (DSR) & +0..+40 bps slippage stress audit, 2,000-run block Monte Carlo, EV-optimal prop sizing JSON, and bespoke EN/KO HTML executive report.
+- [Live Sample $49 Done-For-You Audit Deliverable (HTML)](https://deskgpt123-blip.github.io/quant-risk-calculator/sample-dfy-audit-deliverable.html)
+- [Custom Pine Script v5 / Python Backtester & Data Automation Build Service ($99 USD · 24–48h Async)](https://desksage.gumroad.com/l/custom-quant-python-build): Zero-lookahead Pine v5 <-> Python strategy conversion, bespoke event-driven backtesters with HTML/SVG tearsheets, or public market/funding/OHLCV data hygiene pipelines with built-in `--selftest` verification.
+- [Free Pre-Order Feasibility & Sample Preview Quote (GitHub Issue Intake)](https://github.com/deskgpt123-blip/quant-risk-calculator/issues/new?template=custom_work_request.yml)
 
 ## Free Browser Calculators (Zero Tracking, Client-Side JS)
 - [Position Size, Kelly & Markov Losing-Streak Calculator](https://deskgpt123-blip.github.io/quant-risk-calculator/): Exact stop-loss position sizing with round-trip fees, Half-Kelly, and Markov streak probabilities.
@@ -13,9 +20,10 @@
 - [Multi-Strategy Portfolio Kelly & Correlation Allocator](https://deskgpt123-blip.github.io/quant-risk-calculator/portfolio-kelly-sizer/): Simulates normal vs crash correlation drawdown and correlation-adjusted Half-Kelly weights.
 - [TradingView & Broker CSV Quick Auditor](https://deskgpt123-blip.github.io/quant-risk-calculator/csv-audit-guide/): Deduplicates TradingView Strategy Tester 2-row Entry/Exit CSVs locally in the browser.
 
-## Open-Source Python Package (`v0.4.0`, MIT, Pure Python 3.9+ Stdlib)
+## Open-Source Python Package (`v0.4.0`, MIT, Pure Python 3.9+ Stdlib) & Cloud Actors
 - PyPI: https://pypi.org/project/quant-metrics-lite/ (`pip install -U quant-metrics-lite`)
 - GitHub: https://github.com/deskgpt123-blip/quant-metrics-lite
+- Apify Cloud Actors: https://apify.com/desksage/quant-backtest-ohlcv-auditor · https://apify.com/desksage/crypto-funding-carry-arbitrage-scanner
 - Functions: `parse_tradingview_trades`, `deflated_sharpe_ratio`, `funding_carry_apr`, `normalize_funding_rate`, `slippage_breakeven_bps`, `portfolio_kelly_allocation`, `crash_correlation_drawdown`, `walk_forward_efficiency`, `prop_firm_pass_ev`, `audit_ohlcv_hygiene`, `losing_streak_prob`, `kelly_fraction`.
 
 ## Offline Python Pro HTML Report Suites (Zero Dependencies, EN/KO, 20% Off w/ `QUANT20`)
